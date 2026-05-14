@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude Code Handbook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+      * {
+        font-family: 'Inter', sans-serif;
+      }
+      body {
+        background: linear-gradient(
+          135deg,
+          #0f0f23 0%,
+          #1a1a2e 50%,
+          #16213e 100%
+        );
+        min-height: 100vh;
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .gradient-border {
+        background: linear-gradient(135deg, #8b5cf6, #d946ef, #f97316);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .feature-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+      }
+      .card-icon {
+        transition: all 0.3s ease;
+      }
+      .feature-card:hover .card-icon {
+        transform: scale(1.1);
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(139, 92, 246, 0.5);
+        border-radius: 3px;
+      }
+      .fade-in {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.6s ease-out forwards;
+      }
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-delay-1 {
+        animation-delay: 0.1s;
+      }
+      .animate-delay-2 {
+        animation-delay: 0.2s;
+      }
+      .animate-delay-3 {
+        animation-delay: 0.3s;
+      }
+      .animate-delay-4 {
+        animation-delay: 0.4s;
+      }
+      .animate-delay-5 {
+        animation-delay: 0.5s;
+      }
+      @keyframes pulse-glow {
+        0%,
+        100% {
+          box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+        50% {
+          box-shadow: 0 0 40px rgba(139, 92, 246, 0.6);
+        }
+      }
+      .pulse-glow {
+        animation: pulse-glow 2s ease-in-out infinite;
+      }
+      .nav-link {
+        transition: all 0.2s ease;
+      }
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.08);
+        padding-left: 14px;
+      }
+      .mobile-menu {
+        display: none;
+      }
+      .mobile-menu.open {
+        display: block;
+      }
+      .floating-nav {
+        backdrop-filter: blur(10px);
+        background: rgba(15, 15, 35, 0.85);
+      }
+    </style>
+  </head>
+  <body class="text-gray-100 antialiased">
+    <!-- Floating Navigation -->
+    <nav
+      class="fixed top-0 left-0 right-0 z-50 floating-nav border-b border-white/10"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <a href="index.html" class="flex items-center gap-2">
+          <div
+            class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center"
+          >
+            <i class="fas fa-code text-white text-sm"></i>
+          </div>
+          <span class="font-bold text-white hidden sm:inline"
+            >Claude Code Handbook</span
+          >
+        </a>
+        <!-- Desktop Nav -->
+        <div class="hidden lg:flex items-center gap-6 text-sm">
+          <a
+            href="#quick-links"
+            class="text-gray-400 hover:text-white transition"
+            >Quick Links</a
+          >
+          <a
+            href="#all-chapters"
+            class="text-gray-400 hover:text-white transition"
+            >All Chapters</a
+          >
+          <a href="#utilities" class="text-gray-400 hover:text-white transition"
+            >Utilities</a
+          >
+          <a
+            href="ultimate_guide.html"
+            class="text-purple-400 hover:text-purple-300 transition font-medium"
+            >Full Guide</a
+          >
+        </div>
+        <!-- Mobile Menu Button -->
+        <button
+          id="mobileMenuBtn"
+          class="lg:hidden p-2 rounded-lg bg-white/5 hover:bg-white/10 transition"
+          onclick="toggleMobileMenu()"
+        >
+          <i class="fas fa-bars text-gray-400"></i>
+        </button>
+      </div>
+      <!-- Mobile Menu -->
+      <div
+        id="mobileMenu"
+        class="mobile-menu lg:hidden border-t border-white/10"
+      >
+        <div class="px-4 py-3 space-y-1">
+          <a
+            href="#quick-links"
+            onclick="closeMobileMenu()"
+            class="block py-2 px-3 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition"
+            >Quick Links</a
+          >
+          <a
+            href="#all-chapters"
+            onclick="closeMobileMenu()"
+            class="block py-2 px-3 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition"
+            >All Chapters</a
+          >
+          <a
+            href="#utilities"
+            onclick="closeMobileMenu()"
+            class="block py-2 px-3 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition"
+            >Utilities</a
+          >
+          <a
+            href="ultimate_guide.html"
+            onclick="closeMobileMenu()"
+            class="block py-2 px-3 rounded-lg text-purple-400 hover:text-purple-300 transition font-medium"
+            >Full Guide</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-[57px] left-0 right-0 h-0.5 bg-white/5 z-50">
+      <div
+        id="progressBar"
+        class="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500"
+        style="width: 0%"
+      ></div>
+    </div>
+
+    <div class="pt-24 pb-16 px-4">
+      <div class="max-w-6xl mx-auto">
+        <!-- Hero Section -->
+        <header class="text-center mb-16 fade-in">
+          <div
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm mb-6"
+          >
+            <i class="fas fa-bookmark"></i>
+            <span>Complete Handbook</span>
+          </div>
+          <h1 class="text-4xl md:text-6xl font-bold mb-6 gradient-border">
+            Claude Code Handbook
+          </h1>
+          <p class="text-gray-400 text-lg max-w-2xl mx-auto mb-8">
+            Everything you need to master Claude Code — from beginner to power
+            user. All chapters, cheatsheets, and references in one place.
+          </p>
+          <div class="flex flex-wrap justify-center gap-4">
+            <a
+              href="ultimate_guide.html"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 transition text-white font-medium shadow-lg shadow-purple-500/25"
+            >
+              <i class="fas fa-book-open"></i>
+              Read Full Guide
+            </a>
+            <a
+              href="#all-chapters"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-gray-300"
+            >
+              <i class="fas fa-list"></i>
+              Browse Chapters
+            </a>
+          </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <div
+          class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-16 fade-in animate-delay-1"
+        >
+          <div class="glass-card rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-purple-400">10</div>
+            <div class="text-xs text-gray-500 mt-1">HTML Pages</div>
+          </div>
+          <div class="glass-card rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-pink-400">26K+</div>
+            <div class="text-xs text-gray-500 mt-1">Lines of Content</div>
+          </div>
+          <div class="glass-card rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-orange-400">11</div>
+            <div class="text-xs text-gray-500 mt-1">Chapters</div>
+          </div>
+          <div class="glass-card rounded-xl p-4 text-center">
+            <div class="text-2xl font-bold text-green-400">Free</div>
+            <div class="text-xs text-gray-500 mt-1">CC BY-SA 4.0</div>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <section id="quick-links" class="mb-16 fade-in animate-delay-2">
+          <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+            <i class="fas fa-bolt text-yellow-400"></i>
+            <span>Quick Links</span>
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <a
+              href="ultimate_guide.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div
+                class="card-icon w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center mb-4"
+              >
+                <i class="fas fa-book-open text-2xl text-purple-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-white mb-1">
+                Ultimate Guide
+              </h3>
+              <p class="text-gray-400 text-sm">
+                The complete 26,000-line guide — all chapters, TL;DR,
+                cheatsheet, and appendices.
+              </p>
+              <div class="mt-3 text-xs text-purple-400">26,000 lines</div>
+            </a>
+            <a
+              href="cheatsheet.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div
+                class="card-icon w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/30 to-emerald-500/30 flex items-center justify-center mb-4"
+              >
+                <i class="fas fa-list-alt text-2xl text-green-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-white mb-1">Cheatsheet</h3>
+              <p class="text-gray-400 text-sm">
+                All commands, shortcuts, and configuration options at a glance.
+              </p>
+              <div class="mt-3 text-xs text-green-400">15+ sections</div>
+            </a>
+            <a
+              href="core_loop.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div
+                class="card-icon w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/30 to-cyan-500/30 flex items-center justify-center mb-4"
+              >
+                <i class="fas fa-sync-alt text-2xl text-blue-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-white mb-1">Core Loop</h3>
+              <p class="text-gray-400 text-sm">
+                The 7-step interaction loop — the heart of how Claude Code
+                works.
+              </p>
+              <div class="mt-3 text-xs text-blue-400">Workflow</div>
+            </a>
+          </div>
+        </section>
+
+        <!-- All Chapters -->
+        <section id="all-chapters" class="mb-16 fade-in animate-delay-3">
+          <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+            <i class="fas fa-book text-purple-400"></i>
+            <span>All Chapters</span>
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <a
+              href="basic.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-bolt text-yellow-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs text-yellow-400 font-medium">
+                    Chapter 2
+                  </div>
+                  <h3 class="font-semibold text-white">Understanding Models</h3>
+                </div>
+              </div>
+              <p class="text-gray-400 text-sm">
+                Claude Sonnet vs Opus vs Haiku — when to use each model and why.
+              </p>
+            </a>
+
+            <a
+              href="basic1.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-robot text-purple-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs text-purple-400 font-medium">
+                    Chapter 3
+                  </div>
+                  <h3 class="font-semibold text-white">Agentic AI Concepts</h3>
+                </div>
+              </div>
+              <p class="text-gray-400 text-sm">
+                How Claude Code thinks and acts — agentic patterns, tool use,
+                and reasoning.
+              </p>
+            </a>
+
+            <a
+              href="memory_config.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-memory text-cyan-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs text-cyan-400 font-medium">Memory</div>
+                  <h3 class="font-semibold text-white">
+                    Memory & Configuration
+                  </h3>
+                </div>
+              </div>
+              <p class="text-gray-400 text-sm">
+                CLAUDE.md, .claude/ folder, settings, precedence rules, and team
+                config.
+              </p>
+            </a>
+
+            <a
+              href="agents.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-pink-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-users text-pink-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs text-pink-400 font-medium">Chapter 4</div>
+                  <h3 class="font-semibold text-white">Agents</h3>
+                </div>
+              </div>
+              <p class="text-gray-400 text-sm">
+                Creating custom agents, templates, best practices, and memory
+                patterns.
+              </p>
+            </a>
+
+            <a
+              href="skills_md.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-brain text-green-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs text-green-400 font-medium">
+                    Chapter 5
+                  </div>
+                  <h3 class="font-semibold text-white">Skills</h3>
+                </div>
+              </div>
+              <p class="text-gray-400 text-sm">
+                Reusable knowledge modules — how skills compare to agents and
+                commands.
+              </p>
+            </a>
+
+            <a
+              href="hooks.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-red-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-plug text-red-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs text-red-400 font-medium">Chapter 7</div>
+                  <h3 class="font-semibold text-white">Hooks</h3>
+                </div>
+              </div>
+              <p class="text-gray-400 text-sm">
+                Event-driven automation — pre-commit hooks, security hooks, and
+                examples.
+              </p>
+            </a>
+
+            <a
+              href="advance_pattern.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-orange-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-layer-group text-orange-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs text-orange-400 font-medium">
+                    Chapter 9
+                  </div>
+                  <h3 class="font-semibold text-white">Advanced Patterns</h3>
+                </div>
+              </div>
+              <p class="text-gray-400 text-sm">
+                Multi-agent orchestration, CI/CD, vibe coding, and scaling
+                patterns.
+              </p>
+            </a>
+          </div>
+        </section>
+
+        <!-- Utilities -->
+        <section id="utilities" class="mb-16 fade-in animate-delay-4">
+          <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+            <i class="fas fa-wrench text-gray-400"></i>
+            <span>Utilities & Downloads</span>
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <a
+              href="Claude_Code_Mobile_Optimized.pdf"
+              class="feature-card glass-card rounded-2xl p-5 block"
+              download
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-file-pdf text-blue-400"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-white">PDF Export</h3>
+                  <p class="text-gray-400 text-sm">
+                    Mobile-optimized printable version of the guide.
+                  </p>
+                </div>
+              </div>
+              <div class="mt-2 flex items-center gap-2 text-xs text-blue-400">
+                <i class="fas fa-download"></i>
+                <span>Download PDF (2.4MB)</span>
+              </div>
+            </a>
+
+            <a
+              href="basic.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-gray-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-file-alt text-gray-400"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-white">Basic Guide</h3>
+                  <p class="text-gray-400 text-sm">
+                    Foundational concepts and getting started.
+                  </p>
+                </div>
+              </div>
+            </a>
+
+            <a
+              href="basic1.html"
+              class="feature-card glass-card rounded-2xl p-5 block"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-gray-500/20 flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="fas fa-file-alt text-gray-400"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-white">Basic Guide 1</h3>
+                  <p class="text-gray-400 text-sm">
+                    Additional foundational content.
+                  </p>
+                </div>
+              </div>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Scroll to Top -->
+    <button
+      id="scrollTop"
+      class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 transition flex items-center justify-center shadow-lg opacity-0 pointer-events-none z-40"
+      onclick="scrollToTop()"
+    >
+      <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer
+      class="border-t border-white/10 py-8 px-4 text-center text-sm text-gray-500"
+    >
+      <p>Claude Code Handbook — CC BY-SA 4.0</p>
+      <p class="mt-1">Written by Florian Bruniaux with Claude (Anthropic)</p>
+      <p class="mt-1">Design by @mit</p>
+    </footer>
+
+    <script>
+      function toggleMobileMenu() {
+        document.getElementById('mobileMenu').classList.toggle('open');
+      }
+      function closeMobileMenu() {
+        document.getElementById('mobileMenu').classList.remove('open');
+      }
+      function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window.addEventListener('scroll', () => {
+        const winScroll =
+          document.body.scrollTop || document.documentElement.scrollTop;
+        const height =
+          document.documentElement.scrollHeight -
+          document.documentElement.clientHeight;
+        const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+        document.getElementById('progressBar').style.width = scrolled + '%';
+        const btn = document.getElementById('scrollTop');
+        if (winScroll > 300) {
+          btn.classList.remove('opacity-0', 'pointer-events-none');
+          btn.classList.add('opacity-100');
+        } else {
+          btn.classList.add('opacity-0', 'pointer-events-none');
+          btn.classList.remove('opacity-100');
+        }
+      });
+      // Smooth scroll for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = document.querySelector(link.getAttribute('href'));
+          if (target)
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    </script>
+  </body>
+</html>

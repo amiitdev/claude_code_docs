@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 2: Understanding Claude Code Models</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glow-text {
+            text-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .feature-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .accordion-content.active {
+            max-height: 2000px;
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease-out;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+        .animate-delay-4 { animation-delay: 0.4s; }
+        .animate-delay-5 { animation-delay: 0.5s; }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .tooltip {
+            position: relative;
+        }
+        
+        .tooltip::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f1f2e;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        
+        .tooltip:hover::after {
+            opacity: 1;
+        }
+        
+        .scroll-indicator {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        .table-of-contents a {
+            transition: all 0.2s ease;
+        }
+        
+        .table-of-contents a:hover {
+            padding-left: 8px;
+            color: #a78bfa;
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 35, 0.8);
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased">
+    <!-- Floating Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 floating-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition">
+                <i class="fas fa-arrow-left"></i>
+                <span class="text-sm font-medium">Back to Chapters</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <button id="themeToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition tooltip" data-tip="Toggle Theme">
+                    <i class="fas fa-adjust"></i>
+                </button>
+                <button id="fontToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition tooltip" data-tip="Adjust Font Size">
+                    <i class="fas fa-text-height"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-14 left-0 right-0 h-1 bg-white/5 z-50">
+        <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-16 px-4 max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <header class="text-center mb-12 fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm mb-6">
+                <i class="fas fa-book"></i>
+                <span>Chapter 2</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 gradient-border">Understanding Claude Code Models</h1>
+            <p class="text-gray-400 text-lg">Master the art of choosing the right AI model for every task</p>
+        </header>
+
+        <!-- Table of Contents -->
+        <section class="glass-card rounded-2xl p-6 mb-8 fade-in animate-delay-1">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-list text-purple-400"></i>
+                Table of Contents
+            </h2>
+            <nav class="table-of-contents grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-400">
+                <a href="#sonnet" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-bolt text-yellow-400"></i>
+                    <span>Claude Sonnet 4.6</span>
+                </a>
+                <a href="#opus" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-crown text-purple-400"></i>
+                    <span>Claude Opus 4.6</span>
+                </a>
+                <a href="#cost-insight" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-coins text-green-400"></i>
+                    <span>Hidden Cost Insight</span>
+                </a>
+                <a href="#haiku" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-feather text-blue-400"></i>
+                    <span>Claude Haiku</span>
+                </a>
+                <a href="#rules" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-rules text-orange-400"></i>
+                    <span>Practical Rules</span>
+                </a>
+                <a href="#key-concept" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-brain text-pink-400"></i>
+                    <span>Key Concept</span>
+                </a>
+            </nav>
+        </section>
+
+        <!-- Introduction -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-2">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-rocket text-2xl text-purple-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold mb-4">Imagine This Scenario</h2>
+                    <p class="text-gray-300 leading-relaxed">
+                        You open Visual Studio Code and ask Claude Code: <span class="text-purple-300 font-semibold">Build a full authentication system using JWT, refresh tokens, role-based access, PostgreSQL, and Docker.</span>
+                    </p>
+                    <p class="text-gray-400 mt-4 text-lg">Now the result depends heavily on which model is powering Claude Code.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sonnet Section -->
+        <section id="sonnet" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-3">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-bolt text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-yellow-400 font-medium">⚡ Claude Sonnet 4.6</span>
+                        <h2 class="text-xl md:text-2xl font-bold">The Balanced Powerhouse</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="space-y-6">
+                    <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold text-yellow-300 mb-2 flex items-center gap-2">
+                            <i class="fas fa-bookmark"></i>
+                            What it is
+                        </h3>
+                        <p class="text-gray-300">Sonnet is the <strong>balanced model</strong>: good intelligence, cheaper, fast, excellent for most developers.</p>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/20 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold text-yellow-300 mb-3 flex items-center gap-2">
+                            <i class="fas fa-car-side"></i>
+                            Think of it like:
+                        </h3>
+                        <div class="flex items-center gap-4 text-lg">
+                            <div class="w-16 h-16 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                                <i class="fas fa-car text-3xl text-yellow-400"></i>
+                            </div>
+                            <div class="text-gray-300">
+                                <p><strong>A powerful daily-use car</strong></p>
+                                <p class="text-yellow-400/80">Not the absolute fastest Ferrari…</p>
+                                <p class="text-green-400">…but extremely practical and capable.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <i class="fas fa-laptop text-green-400"></i>
+                            Real Example
+                        </h3>
+                        <p class="text-gray-300 mb-4">Suppose your React app has a bug. You ask:</p>
+                        <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-3 mb-4 font-mono text-sm text-red-300">
+                            Fix why the mobile navbar closes incorrectly after route change.
+                        </div>
+                        <p class="text-gray-400 mb-4">Sonnet 4.6 can usually:</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Inspect files</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Understand React state</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Trace event handlers</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Fix the issue</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Explain the bug</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <i class="fas fa-tools text-blue-400"></i>
+                            Very useful for:
+                        </h3>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-4 py-2 rounded-full bg-blue-500/20 border border-blue-500/30 text-blue-300 text-sm">
+                                <i class="fas fa-wrench mr-2"></i>Debugging
+                            </span>
+                            <span class="px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm">
+                                <i class="fas fa-magic mr-2"></i>Feature Creation
+                            </span>
+                            <span class="px-4 py-2 rounded-full bg-green-500/20 border border-green-500/30 text-green-300 text-sm">
+                                <i class="fas fa-file-alt mr-2"></i>Documentation
+                            </span>
+                            <span class="px-4 py-2 rounded-full bg-pink-500/20 border border-pink-500/30 text-pink-300 text-sm">
+                                <i class="fas fa-flask mr-2"></i>Writing Tests
+                            </span>
+                            <span class="px-4 py-2 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-sm">
+                                <i class="fas fa-desktop mr-2"></i>Frontend Work
+                            </span>
+                            <span class="px-4 py-2 rounded-full bg-yellow-500/20 border border-yellow-500/30 text-yellow-300 text-sm">
+                                <i class="fas fa-server mr-2"></i>Backend Work
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- VS Code Workflow -->
+                    <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl p-5 border border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <i class="fas fa-folder-tree text-yellow-400"></i>
+                            Real VS Code Workflow
+                        </h3>
+                        <p class="text-gray-400 mb-4">Imagine this project:</p>
+                        <div class="bg-black/50 rounded-lg p-4 font-mono text-sm mb-4 overflow-x-auto">
+                            <pre class="text-green-400">my-app/
+├── src/
+├── server/
+├── package.json
+└── docker-compose.yml</pre>
+                        </div>
+                        <p class="text-gray-300 mb-2">You open terminal inside VS Code:</p>
+                        <div class="bg-black/50 rounded-lg p-3 font-mono text-sm mb-3">
+                            <span class="text-purple-400">$</span> <span class="text-green-400">claude</span>
+                        </div>
+                        <p class="text-gray-400">Then ask:</p>
+                        <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 font-mono text-sm text-purple-300">
+                            Analyze this codebase and explain the authentication flow.
+                        </div>
+                        <p class="text-gray-400 mt-3">Sonnet usually handles this well if project complexity is moderate.</p>
+                    </div>
+
+                    <!-- Where Sonnet Struggles -->
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold text-red-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Where Sonnet Starts Struggling
+                        </h3>
+                        <p class="text-gray-300 mb-4">Now imagine a MUCH harder task:</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+                            <div class="flex items-center gap-2 text-red-400">
+                                <i class="fas fa-times-circle"></i>
+                                <span>200k+ lines codebase</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-400">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Microservices</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-400">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Event architecture</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-400">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Distributed caching</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-400">
+                                <i class="fas fa-times-circle"></i>
+                                <span>CI/CD redesign</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-400">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Autonomous refactoring</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 mb-3">Then Sonnet may:</p>
+                        <div class="space-y-2 text-red-300">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-times"></i>
+                                <span>Lose architectural consistency</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-times"></i>
+                                <span>Forget earlier reasoning</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-times"></i>
+                                <span>Require more corrections</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-times"></i>
+                                <span>Make partial assumptions</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-purple-500/20 border border-purple-500/30 rounded-lg">
+                            <p class="text-purple-300">
+                                <i class="fas fa-lightbulb mr-2"></i>
+                                That's where Opus becomes valuable.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Opus Section -->
+        <section id="opus" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-4">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-crown text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-purple-400 font-medium">👑 Claude Opus 4.6</span>
+                        <h2 class="text-xl md:text-2xl font-bold">The Senior Engineer</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="space-y-6">
+                    <div class="bg-purple-500/10 border border-purple-500/20 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold text-purple-300 mb-3 flex items-center gap-2">
+                            <i class="fas fa-star"></i>
+                            What makes Opus special?
+                        </h3>
+                        <p class="text-gray-300 mb-4">Opus is the "senior engineer" model. It handles:</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div class="flex items-center gap-3 text-purple-300">
+                                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <span>Deeper reasoning</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-purple-300">
+                                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <span>Architecture</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-purple-300">
+                                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                    <i class="fas fa-sync-alt"></i>
+                                </div>
+                                <span>Long workflows</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-purple-300">
+                                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <span>Huge context</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-purple-300">
+                                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <span>Autonomous coding</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real Scenario -->
+                    <div class="bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold text-purple-300 mb-4 flex items-center gap-2">
+                            <i class="fas fa-fire"></i>
+                            Real Scenario
+                        </h3>
+                        <p class="text-gray-300 mb-3">Suppose you say:</p>
+                        <div class="bg-black/50 rounded-lg p-4 mb-4 font-mono text-sm text-purple-300 border border-purple-500/30">
+                            Refactor this monolithic Node.js app into modular services without breaking existing APIs.
+                        </div>
+                        <p class="text-gray-400 mb-4">This is a <strong class="text-red-400">dangerous task</strong>. The model must:</p>
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check text-sm"></i>
+                                <span>Understand all dependencies</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check text-sm"></i>
+                                <span>Map architecture</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check text-sm"></i>
+                                <span>Preserve compatibility</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check text-sm"></i>
+                                <span>Update imports</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check text-sm"></i>
+                                <span>Modify configs</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check text-sm"></i>
+                                <span>Migration safely</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-400">
+                                <i class="fas fa-check text-sm"></i>
+                                <span>Avoid breakages</span>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-green-500/20 border border-green-500/30 rounded-lg">
+                            <p class="text-green-300">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                <strong>Opus performs MUCH better here.</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cost Insight Section -->
+        <section id="cost-insight" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-5">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-coins text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-green-400 font-medium">💰 Important Insight</span>
+                        <h2 class="text-xl md:text-2xl font-bold">The Hidden Cost Truth</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-xl p-5 mb-6">
+                    <h3 class="text-xl font-bold text-yellow-300 mb-2 flex items-center gap-2">
+                        <i class="fas fa-lightbulb"></i>
+                        This sentence is gold:
+                    </h3>
+                    <p class="text-2xl font-bold text-white">
+                        "Cheaper models are not always cheaper."
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <!-- Common Misconception -->
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h4 class="text-lg font-semibold text-red-400 mb-3">❌ Beginners misunderstand AI pricing</h4>
+                        <p class="text-gray-300 mb-3">They think:</p>
+                        <div class="bg-red-500/10 rounded-lg p-3 text-center">
+                            <span class="text-red-300 font-semibold">Small model = lower cost</span>
+                        </div>
+                        <div class="flex items-center justify-center my-4">
+                            <i class="fas fa-arrow-down text-gray-500 text-2xl"></i>
+                        </div>
+                        <div class="bg-gradient-to-r from-red-500/20 to-orange-500/20 rounded-lg p-4 text-center">
+                            <p class="text-xl font-bold text-red-300">But in reality:</p>
+                        </div>
+                    </div>
+
+                    <!-- The Truth -->
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h4 class="text-lg font-semibold text-green-400 mb-3">The Real Equation</h4>
+                        <div class="space-y-3">
+                            <div class="bg-red-500/10 rounded-lg p-3">
+                                <p class="text-red-300">
+                                    <i class="fas fa-arrow-right mr-2"></i>
+                                    <strong>Weak model</strong> → more mistakes → more retries → more prompts → more corrections → more tokens → <span class="text-red-400 font-bold">more time</span>
+                                </p>
+                            </div>
+                            <div class="bg-green-500/10 rounded-lg p-3">
+                                <p class="text-green-300">
+                                    <i class="fas fa-arrow-right mr-2"></i>
+                                    <strong>Strong model</strong> → solves correctly faster → fewer retries → fewer prompts → <span class="text-green-400 font-bold">less total work</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-green-500/20 border border-green-500/30 rounded-lg text-center">
+                            <p class="text-green-300 font-semibold">
+                                <i class="fas fa-check mr-2"></i>
+                                So sometimes Opus is actually cheaper overall.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real Example of Hidden Cost -->
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-flask text-pink-400"></i>
+                        Real Example of Hidden Cost
+                    </h3>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Weak Model -->
+                        <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                            <h4 class="text-red-400 font-semibold mb-3 flex items-center gap-2">
+                                <i class="fas fa-times-circle"></i>
+                                Using weaker model
+                            </h4>
+                            <p class="text-gray-400 mb-2">Prompt:</p>
+                            <div class="bg-black/50 rounded-lg p-2 font-mono text-xs text-red-300 mb-3">
+                                Build scalable websocket architecture.
+                            </div>
+                            <p class="text-gray-400 mb-2">Weak model output:</p>
+                            <div class="text-red-400 text-sm mb-3">
+                                <p>incomplete • buggy • inconsistent</p>
+                            </div>
+                            <p class="text-gray-400 mb-2">You spend:</p>
+                            <div class="bg-red-500/10 rounded-lg p-3">
+                                <div class="text-red-300 text-sm">
+                                    <p>15 extra prompts</p>
+                                    <p>debugging clarifications</p>
+                                    <p>rewriting</p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-red-500/30 text-red-400 font-bold">
+                                    Total token cost increases.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Opus -->
+                        <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                            <h4 class="text-green-400 font-semibold mb-3 flex items-center gap-2">
+                                <i class="fas fa-check-circle"></i>
+                                Using Opus
+                            </h4>
+                            <p class="text-gray-400 mb-2">Prompt:</p>
+                            <div class="bg-black/50 rounded-lg p-2 font-mono text-xs text-green-300 mb-3">
+                                Design scalable websocket architecture for 50k concurrent users.
+                            </div>
+                            <p class="text-gray-400 mb-2">Opus may:</p>
+                            <div class="text-green-400 text-sm mb-3">
+                                <p>design properly</p>
+                                <p>explain tradeoffs</p>
+                                <p>generate cleaner structure</p>
+                                <p>reduce correction loops</p>
+                            </div>
+                            <div class="p-3 bg-green-500/20 rounded-lg">
+                                <p class="text-green-300 text-sm">
+                                    <i class="fas fa-smile mr-2"></i>
+                                    Less frustration + often lower total cost.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Haiku Section -->
+        <section id="haiku" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center">
+                        <i class="fas fa-feather text-2xl text-blue-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-blue-400 font-medium">⚡ Claude Haiku</span>
+                        <h2 class="text-xl md:text-2xl font-bold">The Featherweight</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                            <h4 class="text-green-400 font-semibold mb-3 flex items-center gap-2">
+                                <i class="fas fa-check"></i>
+                                Good for:
+                            </h4>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2 text-green-300">
+                                    <i class="fas fa-file-alt text-sm"></i>
+                                    <span>Summaries</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300">
+                                    <i class="fas fa-tasks text-sm"></i>
+                                    <span>Tiny tasks</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300">
+                                    <i class="fas fa-magic text-sm"></i>
+                                    <span>Quick formatting</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300">
+                                    <i class="fas fa-bolt text-sm"></i>
+                                    <span>Lightweight generation</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                            <h4 class="text-red-400 font-semibold mb-3 flex items-center gap-2">
+                                <i class="fas fa-times"></i>
+                                Bad for serious coding:
+                            </h4>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times-circle text-sm"></i>
+                                <span>Complex debugging</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times-circle text-sm"></i>
+                                <span>Architecture planning</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times-circle text-sm"></i>
+                                <span>Critical systems</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Example Where Haiku Fails -->
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold text-red-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-bug"></i>
+                            Example Where Haiku Fails
+                        </h3>
+                        <p class="text-gray-400 mb-2">Prompt:</p>
+                        <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-red-300 mb-4">
+                            Debug race condition in async Redis queue processing.
+                        </div>
+                        <p class="text-gray-400 mb-3">Haiku may completely miss:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="bg-red-500/10 rounded-lg p-3 text-center">
+                                <i class="fas fa-infinity text-red-400 mb-2"></i>
+                                <p class="text-red-300 text-sm">Concurrency issue</p>
+                            </div>
+                            <div class="bg-red-500/10 rounded-lg p-3 text-center">
+                                <i class="fas fa-sort-numeric-up text-red-400 mb-2"></i>
+                                <p class="text-red-300 text-sm">Execution ordering</p>
+                            </div>
+                            <div class="bg-red-500/10 rounded-lg p-3 text-center">
+                                <i class="fas fa-database text-red-400 mb-2"></i>
+                                <p class="text-red-300 text-sm">State synchronization</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                            <p class="text-yellow-300">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                Because deep reasoning is required.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Good Haiku Use -->
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h3 class="text-lg font-semibold text-green-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-thumbs-up"></i>
+                            Good Haiku Use
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300">
+                                Summarize this README.
+                            </div>
+                            <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300">
+                                Convert this JSON to YAML.
+                            </div>
+                        </div>
+                        <p class="text-green-300 mt-4">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            Tiny/simple tasks.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practical Rules Section -->
+        <section id="rules" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/20 to-red-500/20 flex items-center justify-center">
+                        <i class="fas fa-crosshairs text-2xl text-orange-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-orange-400 font-medium">🎯 Practical Rule</span>
+                        <h2 class="text-xl md:text-2xl font-bold">For You As a Learner</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="bg-white/5 rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-white/10">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">Situation</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-300">Best Choice</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10">
+                                <tr class="hover:bg-white/5 transition">
+                                    <td class="px-6 py-4 text-gray-300">Learning Claude Code</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-500/20 border border-yellow-500/30 text-yellow-300">
+                                            <i class="fas fa-bolt"></i>
+                                            Sonnet
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition">
+                                    <td class="px-6 py-4 text-gray-300">Building projects</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-500/20 border border-yellow-500/30 text-yellow-300">
+                                            <i class="fas fa-bolt"></i>
+                                            Sonnet
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition">
+                                    <td class="px-6 py-4 text-gray-300">Serious production work</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300">
+                                            <i class="fas fa-crown"></i>
+                                            Opus
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition">
+                                    <td class="px-6 py-4 text-gray-300">Huge architecture tasks</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300">
+                                            <i class="fas fa-crown"></i>
+                                            Opus
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition">
+                                    <td class="px-6 py-4 text-gray-300">Tiny utility tasks</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/20 border border-blue-500/30 text-blue-300">
+                                            <i class="fas fa-feather"></i>
+                                            Haiku
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Real Life -->
+                <div class="bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-xl p-5 mt-6">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-desktop text-purple-400"></i>
+                        What This Looks Like in Real Life
+                    </h3>
+                    <div class="bg-black/50 rounded-lg p-4 mb-4 font-mono text-sm">
+                        <span class="text-purple-400">$</span> <span class="text-green-400">claude</span>
+                    </div>
+                    <p class="text-gray-300">Then you may select model depending on setup/config. Some workflows default to Sonnet. Advanced users often switch to Opus for critical tasks.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Concept Section -->
+        <section id="key-concept" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-brain text-2xl text-pink-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-pink-400 font-medium">🧠 Most Important Concept</span>
+                        <h2 class="text-xl md:text-2xl font-bold">From This Chapter</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-500/30 rounded-xl p-6 mb-6">
+                    <p class="text-xl text-white font-medium mb-4">
+                        Claude Code is NOT magic by itself.
+                    </p>
+                    <p class="text-gray-300 mb-4">The quality depends on:</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white/5 rounded-xl p-4 text-center">
+                            <i class="fas fa-brain text-2xl text-purple-400 mb-2"></i>
+                            <p class="text-purple-300 text-sm font-medium">Model intelligence</p>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 text-center">
+                            <i class="fas fa-comment text-2xl text-blue-400 mb-2"></i>
+                            <p class="text-blue-300 text-sm font-medium">Your prompts</p>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 text-center">
+                            <i class="fas fa-folder text-2xl text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm font-medium">Project structure</p>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 text-center">
+                            <i class="fas fa-layer-group text-2xl text-orange-400 mb-2"></i>
+                            <p class="text-orange-300 text-sm font-medium">Context quality</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-xl p-5">
+                    <p class="text-xl text-yellow-300 mb-2">
+                        A great engineer using Sonnet can outperform a beginner using Opus.
+                    </p>
+                    <p class="text-gray-400 mt-4 mb-4">That's why learning:</p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm">
+                            Prompting
+                        </span>
+                        <span class="px-4 py-2 rounded-full bg-blue-500/20 border border-blue-500/30 text-blue-300 text-sm">
+                            Architecture thinking
+                        </span>
+                        <span class="px-4 py-2 rounded-full bg-red-500/20 border border-red-500/30 text-red-300 text-sm">
+                            Debugging
+                        </span>
+                        <span class="px-4 py-2 rounded-full bg-green-500/20 border border-green-500/30 text-green-300 text-sm">
+                            Code organization
+                        </span>
+                    </div>
+                    <p class="text-gray-400 mt-4">...matters a lot.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation -->
+        <nav class="flex flex-col sm:flex-row gap-4 justify-between mt-12">
+            <a href="#" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-gray-300">
+                <i class="fas fa-arrow-left"></i>
+                <span>Previous Chapter</span>
+            </a>
+            <a href="#" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 transition text-white font-medium">
+                <span>Next Chapter</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </nav>
+    </main>
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollTop" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 transition flex items-center justify-center shadow-lg opacity-0 pointer-events-none" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <!-- Reading Progress Indicator -->
+    <div class="fixed bottom-6 left-6 flex items-center gap-2 text-sm text-gray-400">
+        <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+            <div id="readingProgress" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full" style="width: 0%"></div>
+        </div>
+        <span id="readingPercent">0%</span>
+    </div>
+
+    <script>
+        // Accordion toggle
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        // Scroll progress bar
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            
+            document.getElementById('progressBar').style.width = scrolled + '%';
+            document.getElementById('readingProgress').style.width = scrolled + '%';
+            document.getElementById('readingPercent').textContent = Math.round(scrolled) + '%';
+            
+            const scrollBtn = document.getElementById('scrollTop');
+            if (winScroll > 300) {
+                scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+                scrollBtn.classList.add('opacity-100');
+            } else {
+                scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+                scrollBtn.classList.remove('opacity-100');
+            }
+        });
+
+        // Scroll to top
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Smooth scroll for TOC links
+        document.querySelectorAll('.table-of-contents a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Font size toggle
+        let fontSize = 16;
+        document.getElementById('fontToggle').addEventListener('click', () => {
+            fontSize = fontSize === 16 ? 20 : fontSize === 20 ? 14 : 16;
+            document.body.style.fontSize = fontSize + 'px';
+        });
+
+        // Intersection Observer for animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            el.style.animationPlayState = 'paused';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

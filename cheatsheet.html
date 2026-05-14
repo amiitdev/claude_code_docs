@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code Cheatsheet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        code, pre, .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .accordion-content.active {
+            max-height: 10000px;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease-out;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 35, 0.9);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        .table-row:nth-child(odd) {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .table-row:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+        
+        .search-highlight {
+            background: rgba(139, 92, 246, 0.3);
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+        
+        .copy-btn {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased">
+    <!-- Floating Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 floating-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition">
+                <i class="fas fa-arrow-left"></i>
+                <span class="text-sm font-medium">Back</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Search commands..." class="w-40 md:w-64 px-4 py-2 pl-10 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-purple-500 transition">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <button id="fontToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition" title="Font Size">
+                    <i class="fas fa-text-height text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-14 left-0 right-0 h-0.5 bg-white/5 z-50">
+        <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-16 px-4 max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8 fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm mb-4">
+                <i class="fas fa-bookmark"></i>
+                <span>Reference Sheet</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-3 gradient-border">Claude Code Cheatsheet</h1>
+            <p class="text-gray-400">Daily essentials for maximum productivity</p>
+            <div class="flex flex-wrap justify-center gap-4 mt-4 text-sm text-gray-500">
+                <span>Version: <strong class="text-purple-400">3.40.0</strong></span>
+                <span>|</span>
+                <span>Last Updated: <strong class="text-green-400">May 2026</strong></span>
+            </div>
+        </header>
+
+        <!-- Quick Links -->
+        <section class="glass-card rounded-2xl p-4 mb-6 fade-in">
+            <div class="flex flex-wrap gap-2 justify-center">
+                <a href="#commands" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Essential Commands</a>
+                <a href="#shortcuts" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Keyboard Shortcuts</a>
+                <a href="#features" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Hidden Features</a>
+                <a href="#permissions" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Permissions</a>
+                <a href="#memory" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Memory</a>
+                <a href="#workflow" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Workflow</a>
+                <a href="#context" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Context</a>
+                <a href="#mcp" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">MCP Servers</a>
+                <a href="#models" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Models</a>
+                <a href="#cli" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">CLI Flags</a>
+                <a href="#tasks" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Tasks</a>
+                <a href="#rules" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-purple-500/20 text-sm transition">Golden Rules</a>
+            </div>
+        </section>
+
+        <!-- Essential Commands -->
+        <section id="commands" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                        <i class="fas fa-terminal text-purple-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Essential Commands</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Command</th>
+                                <th class="px-4 py-3 text-left font-semibold">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/help</td>
+                                <td class="px-4 py-2 text-gray-300">Contextual help</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/powerup</td>
+                                <td class="px-4 py-2 text-gray-300">Interactive animated lessons teaching Claude Code features</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/clear</td>
+                                <td class="px-4 py-2 text-gray-300">Reset conversation</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/compact</td>
+                                <td class="px-4 py-2 text-gray-300">Free up context</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/status</td>
+                                <td class="px-4 py-2 text-gray-300">Session state + context usage</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/context</td>
+                                <td class="px-4 py-2 text-gray-300">Detailed token breakdown</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/plan</td>
+                                <td class="px-4 py-2 text-gray-300">Enter Plan Mode (no changes)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/ultraplan</td>
+                                <td class="px-4 py-2 text-gray-300">Cloud Plan Mode — draft in cloud, review in browser (v2.1.91+)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/execute</td>
+                                <td class="px-4 py-2 text-gray-300">Exit Plan Mode (apply changes)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/model</td>
+                                <td class="px-4 py-2 text-gray-300">Switch model (sonnet/opus/opusplan)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/insights</td>
+                                <td class="px-4 py-2 text-gray-300">Usage analytics + optimization report</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/simplify</td>
+                                <td class="px-4 py-2 text-gray-300">Detect over-engineering in changed code + auto-fix</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/batch</td>
+                                <td class="px-4 py-2 text-gray-300">Large-scale refactors via 5–30 parallel worktree agents</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/teleport</td>
+                                <td class="px-4 py-2 text-gray-300">Teleport session from web</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/tasks</td>
+                                <td class="px-4 py-2 text-gray-300">Monitor background tasks</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/remote-env</td>
+                                <td class="px-4 py-2 text-gray-300">Configure cloud environment</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/remote-control</td>
+                                <td class="px-4 py-2 text-gray-300">Start remote control session (Research Preview, Pro/Max)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/rc</td>
+                                <td class="px-4 py-2 text-gray-300">Alias for /remote-control</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/mobile</td>
+                                <td class="px-4 py-2 text-gray-300">Get Claude mobile app download links</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/fast</td>
+                                <td class="px-4 py-2 text-gray-300">Toggle fast mode (2.5x speed, 6x cost)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/voice</td>
+                                <td class="px-4 py-2 text-gray-300">Toggle voice input (hold Space to speak, release to send)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/recap</td>
+                                <td class="px-4 py-2 text-gray-300">Session context summary on return to a break (v2.1.108)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/effort [level]</td>
+                                <td class="px-4 py-2 text-gray-300">Thinking depth: low/medium/high/xhigh/max; no arg = interactive slider (v2.1.111)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/tui [fullscreen]</td>
+                                <td class="px-4 py-2 text-gray-300">Full-screen flicker-free TUI rendering (v2.1.110)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/focus</td>
+                                <td class="px-4 py-2 text-gray-300">Toggle minimal focus view, separate from Ctrl+O (v2.1.110)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/less-permission-prompts</td>
+                                <td class="px-4 py-2 text-gray-300">Scan transcripts and propose a read-only tool allowlist (v2.1.111)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/btw [question]</td>
+                                <td class="px-4 py-2 text-gray-300">Side question overlay — read-only ephemeral agent, no history pollution, no tools</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/loop [interval] [prompt]</td>
+                                <td class="px-4 py-2 text-gray-300">Run a prompt on repeat (ex: /loop 5m check the deploy, default 10m)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/stats</td>
+                                <td class="px-4 py-2 text-gray-300">Usage graph, favorite model, streak (alias for /usage since v2.1.118)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/usage</td>
+                                <td class="px-4 py-2 text-gray-300">Token + cost usage per model (v2.1.118)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/ultrareview</td>
+                                <td class="px-4 py-2 text-gray-300">Multi-agent cloud code review (v2.1.114)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/goal [condition]</td>
+                                <td class="px-4 py-2 text-gray-300">Autonomous multi-turn mode: Claude works until condition is met, live overlay shows elapsed/turns/tokens (v2.1.139)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/scroll-speed</td>
+                                <td class="px-4 py-2 text-gray-300">Tune mouse wheel scroll speed with interactive live-preview slider (v2.1.139)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/rename [name]</td>
+                                <td class="px-4 py-2 text-gray-300">Name or rename the current session</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/copy</td>
+                                <td class="px-4 py-2 text-gray-300">Interactive picker to copy a code block or full response</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/debug</td>
+                                <td class="px-4 py-2 text-gray-300">Systematic troubleshooting</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-purple-300">/exit</td>
+                                <td class="px-4 py-2 text-gray-300">Quit (or Ctrl+D)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Keyboard Shortcuts -->
+        <section id="shortcuts" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                        <i class="fas fa-keyboard text-blue-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Keyboard Shortcuts</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Shortcut</th>
+                                <th class="px-4 py-3 text-left font-semibold">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Shift+Tab</td>
+                                <td class="px-4 py-2 text-gray-300">Cycle permission modes</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Esc × 2</td>
+                                <td class="px-4 py-2 text-gray-300">Rewind (undo)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Ctrl+C</td>
+                                <td class="px-4 py-2 text-gray-300">Interrupt</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Ctrl+R</td>
+                                <td class="px-4 py-2 text-gray-300">Search command history</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Ctrl+L</td>
+                                <td class="px-4 py-2 text-gray-300">Clear screen (keeps context)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Tab</td>
+                                <td class="px-4 py-2 text-gray-300">Autocomplete</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Shift+Enter</td>
+                                <td class="px-4 py-2 text-gray-300">New line</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Ctrl+B</td>
+                                <td class="px-4 py-2 text-gray-300">Background tasks</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Ctrl+F</td>
+                                <td class="px-4 py-2 text-gray-300">Kill all background agents (double press)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Alt+T</td>
+                                <td class="px-4 py-2 text-gray-300">Toggle thinking</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Space (hold)</td>
+                                <td class="px-4 py-2 text-gray-300">Voice input (requires /voice enabled)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-blue-300">Ctrl+D</td>
+                                <td class="px-4 py-2 text-gray-300">Exit</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <i class="fas fa-file-code text-green-400"></i>
+                        File References
+                    </h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm space-y-2">
+                        <p class="text-purple-300">@path/to/file.ts → Reference a file</p>
+                        <p class="text-green-300">@agent-name → Call an agent</p>
+                        <p class="text-orange-300">!shell-command → Run shell command</p>
+                    </div>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">IDE</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Shortcut</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300">VS Code</td>
+                                    <td class="px-4 py-2 font-mono text-blue-300">Alt+K</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300">JetBrains</td>
+                                    <td class="px-4 py-2 font-mono text-blue-300">Cmd+Option+K</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hidden Features -->
+        <section id="features" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-star text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold">Features Méconnues (But Official!)</h2>
+                        <p class="text-xs text-gray-500">Hidden but powerful features</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Feature</th>
+                                <th class="px-4 py-3 text-left font-semibold">Since</th>
+                                <th class="px-4 py-3 text-left font-semibold">What It Does</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Tasks API</td>
+                                <td class="px-4 py-2 text-gray-400">v2.1.16</td>
+                                <td class="px-4 py-2 text-gray-300">Persistent task lists with dependencies</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Background Agents</td>
+                                <td class="px-4 py-2 text-gray-400">v2.0.60</td>
+                                <td class="px-4 py-2 text-gray-300">Sub-agents work while you code</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Agent Teams</td>
+                                <td class="px-4 py-2 text-gray-400">v2.1.32</td>
+                                <td class="px-4 py-2 text-gray-300">Multi-agent coordination (TeamCreate/SendMessage)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Auto-Memories</td>
+                                <td class="px-4 py-2 text-gray-400">v2.1.32</td>
+                                <td class="px-4 py-2 text-gray-300">Automatic cross-session context capture</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Session Forking</td>
+                                <td class="px-4 py-2 text-gray-400">v2.1.19</td>
+                                <td class="px-4 py-2 text-gray-300">Rewind + create parallel timeline</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">LSP Tool</td>
+                                <td class="px-4 py-2 text-gray-400">v2.0.74</td>
+                                <td class="px-4 py-2 text-gray-300">IDE-like navigation: symbols, types, refs. ~50ms vs 45s with grep. 11 languages</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Voice Mode</td>
+                                <td class="px-4 py-2 text-gray-400">v2.1.x</td>
+                                <td class="px-4 py-2 text-gray-300">Native voice input, free transcription, no rate limit impact</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Remote Control</td>
+                                <td class="px-4 py-2 text-gray-400">v2.1.51</td>
+                                <td class="px-4 py-2 text-gray-300">Control local session from phone/browser (Research Preview, Pro/Max)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">/loop</td>
+                                <td class="px-4 py-2 text-gray-400">v2.1.71</td>
+                                <td class="px-4 py-2 text-gray-300">Session-scoped recurring scheduler: /loop 5m check the deploy (stops when session ends). Min 1 min, max 50 tasks/session</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Cloud Scheduled Tasks</td>
+                                <td class="px-4 py-2 text-gray-400">2026</td>
+                                <td class="px-4 py-2 text-gray-300">Machine-off scheduling via /schedule or claude.ai/code/scheduled. Runs on Anthropic infra, clones repo fresh each run, min 1h interval. Pro/Max/Team/Enterprise</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Desktop Scheduled Tasks</td>
+                                <td class="px-4 py-2 text-gray-400">2026</td>
+                                <td class="px-4 py-2 text-gray-300">Local machine scheduling via Desktop app. Min 1 min, full local file access, no session required</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Skill Evals</td>
+                                <td class="px-4 py-2 text-gray-400">Mar 2026</td>
+                                <td class="px-4 py-2 text-gray-300">Two skill types: Capability Uplift (fills model gap, fades) / Encoded Preference (encodes workflow, stays). Benchmark Mode, A/B testing, Trigger Tuning.</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Output Styles</td>
+                                <td class="px-4 py-2 text-gray-400">v2.1.108</td>
+                                <td class="px-4 py-2 text-gray-300">/config → "Preferred output style": Default (concise), Explanatory (adds design rationale), Learning (pair-programming, TODO(human) markers). Custom styles via .claude/styles/</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="p-5 border-t border-white/10 bg-purple-500/10">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <i class="fas fa-lightbulb text-purple-400"></i>
+                        Activate LSP
+                    </h3>
+                    <p class="text-gray-400 text-sm mb-3">Add to ~/.claude/settings.json:</p>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300">{ "env": { "ENABLE_LSP_TOOL": "1" } }</pre>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-3">Requires LSP server installed for your language: tsserver, pylsp, gopls, rust-analyzer, sourcekit-lsp...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Permission Modes -->
+        <section id="permissions" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center">
+                        <i class="fas fa-shield-halved text-red-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Permission Modes</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Mode</th>
+                                <th class="px-4 py-3 text-left font-semibold">Editing</th>
+                                <th class="px-4 py-3 text-left font-semibold">Execution</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300 font-medium">Default</td>
+                                <td class="px-4 py-2 text-yellow-400">Asks</td>
+                                <td class="px-4 py-2 text-yellow-400">Asks</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300 font-medium">acceptEdits</td>
+                                <td class="px-4 py-2 text-green-400">Auto</td>
+                                <td class="px-4 py-2 text-yellow-400">Asks</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300 font-medium">Plan Mode</td>
+                                <td class="px-4 py-2 text-red-400">❌</td>
+                                <td class="px-4 py-2 text-red-400">❌</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300 font-medium">dontAsk</td>
+                                <td class="px-4 py-2 text-orange-400">Only if in allow rules</td>
+                                <td class="px-4 py-2 text-orange-400">Only if in allow rules</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300 font-medium">bypassPermissions</td>
+                                <td class="px-4 py-2 text-green-400">Auto</td>
+                                <td class="px-4 py-2 text-green-400">Auto (CI/CD only)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="p-4 text-center text-sm text-gray-400 bg-white/5">
+                    <i class="fas fa-keyboard mr-2"></i>
+                    <strong>Shift+Tab</strong> to switch modes
+                </p>
+            </div>
+        </section>
+
+        <!-- Memory & Settings -->
+        <section id="memory" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+                        <i class="fas fa-brain text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold">Memory & Settings (2 levels)</h2>
+                        <p class="text-xs text-gray-500">Project vs Personal scope</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Level</th>
+                                <th class="px-4 py-3 text-left font-semibold">macOS/Linux</th>
+                                <th class="px-4 py-3 text-left font-semibold">Windows</th>
+                                <th class="px-4 py-3 text-left font-semibold">Scope</th>
+                                <th class="px-4 py-3 text-left font-semibold">Git</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Project</td>
+                                <td class="px-4 py-2 font-mono text-xs text-gray-400">.claude/</td>
+                                <td class="px-4 py-2 font-mono text-xs text-gray-400">.claude\</td>
+                                <td class="px-4 py-2 text-gray-300">Team</td>
+                                <td class="px-4 py-2 text-green-400">✅</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Personal</td>
+                                <td class="px-4 py-2 font-mono text-xs text-gray-400">~/.claude/</td>
+                                <td class="px-4 py-2 font-mono text-xs text-gray-400">%USERPROFILE%\.claude\</td>
+                                <td class="px-4 py-2 text-gray-300">You (all projects)</td>
+                                <td class="px-4 py-2 text-red-400">❌</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="p-4 text-center text-sm bg-yellow-500/10 border-y border-yellow-500/30">
+                    <i class="fas fa-exclamation-triangle text-yellow-400 mr-2"></i>
+                    <strong>Priority:</strong> Project overrides Personal
+                </p>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-4">Files</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">File</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Where</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Usage</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">CLAUDE.md</td>
+                                    <td class="px-4 py-2 text-gray-400">Project root</td>
+                                    <td class="px-4 py-2 text-gray-300">Team memory (instructions)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">settings.json</td>
+                                    <td class="px-4 py-2 text-gray-400">.claude/</td>
+                                    <td class="px-4 py-2 text-gray-300">Team settings (hooks)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">settings.local.json</td>
+                                    <td class="px-4 py-2 text-gray-400">.claude/</td>
+                                    <td class="px-4 py-2 text-gray-300">Your setting overrides</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">CLAUDE.md</td>
+                                    <td class="px-4 py-2 text-gray-400">~/.claude/</td>
+                                    <td class="px-4 py-2 text-gray-300">Personal memory</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-folder text-yellow-400"></i>
+                        .claude/ Folder Structure
+                    </h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-400">.claude/
+├── <span class="text-blue-400">CLAUDE.md</span>          <span class="text-gray-500"># Local memory (gitignored)</span>
+├── <span class="text-blue-400">settings.json</span>       <span class="text-gray-500"># Hooks (committed)</span>
+├── <span class="text-blue-400">settings.local.json</span> <span class="text-gray-500"># Permissions (not committed)</span>
+├── <span class="text-blue-400">agents/</span>            <span class="text-gray-500"># Custom agents</span>
+├── <span class="text-blue-400">commands/</span>          <span class="text-gray-500"># Slash commands</span>
+├── <span class="text-blue-400">hooks/</span>             <span class="text-gray-500"># Event scripts</span>
+├── <span class="text-blue-400">rules/</span>             <span class="text-gray-500"># Auto-loaded rules</span>
+└── <span class="text-blue-400">skills/</span>            <span class="text-gray-500"># Knowledge modules</span></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Typical Workflow -->
+        <section id="workflow" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                        <i class="fas fa-route text-cyan-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Typical Workflow</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active p-5">
+                <div class="bg-black/50 rounded-xl p-4 font-mono text-sm">
+                    <pre class="text-green-400">1. Start session    → <span class="text-purple-300">claude</span>
+2. Check context    → <span class="text-purple-300">/status</span>
+3. Plan Mode        → <span class="text-purple-300">Shift+Tab × 2</span> (for complex tasks)
+4. Describe task    → Clear, specific prompt
+5. Review changes   → Always read the diff!
+6. Accept/Reject   → <span class="text-yellow-300">y/n</span>
+7. Verify          → Run tests
+8. Commit          → When task complete
+9. /compact        → When context >70%</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Context Management -->
+        <section id="context" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-memory text-orange-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold">Context Management</h2>
+                        <p class="text-xs text-red-400">CRITICAL</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Statusline</h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <p class="text-purple-300">Model: Sonnet | Ctx: 89.5k | Cost: $2.11 | Ctx(u): 56.0%</p>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-3">
+                        <strong>Watch Ctx(u):</strong> → >70% = /compact, >85% = /clear
+                    </p>
+                </div>
+                
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Enhanced Statusline (ccstatusline)</h3>
+                    <p class="text-gray-400 text-sm mb-3">Add to ~/.claude/settings.json:</p>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300">{ "statusLine": { "type": "command", "command": "npx -y ccstatusline@latest", "padding": 0 } }</pre>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Context Thresholds</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">Context %</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Status</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-green-400 font-medium">0-50%</td>
+                                    <td class="px-4 py-2 text-green-400">Green</td>
+                                    <td class="px-4 py-2 text-gray-300">Work freely</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-yellow-400 font-medium">50-70%</td>
+                                    <td class="px-4 py-2 text-yellow-400">Yellow</td>
+                                    <td class="px-4 py-2 text-gray-300">Be selective</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-orange-400 font-medium">70-90%</td>
+                                    <td class="px-4 py-2 text-orange-400">Orange</td>
+                                    <td class="px-4 py-2 text-orange-300">/compact now</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-red-400 font-medium">90%+</td>
+                                    <td class="px-4 py-2 text-red-400">Red</td>
+                                    <td class="px-4 py-2 text-red-300">/clear required</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Actions by Symptom</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">Symptom</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Sign</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300">Short responses</td>
+                                    <td class="px-4 py-2 font-mono text-purple-300">/compact</td>
+                                    <td class="px-4 py-2 text-gray-300">-</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300">Frequent forgetting</td>
+                                    <td class="px-4 py-2 font-mono text-purple-300">/clear</td>
+                                    <td class="px-4 py-2 text-gray-300">-</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300">>70% context</td>
+                                    <td class="px-4 py-2 font-mono text-purple-300">/compact</td>
+                                    <td class="px-4 py-2 text-gray-300">-</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300">Task complete</td>
+                                    <td class="px-4 py-2 font-mono text-purple-300">/clear</td>
+                                    <td class="px-4 py-2 text-gray-300">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="p-5">
+                    <h3 class="font-semibold mb-3">Context Recovery Commands</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">Command</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Usage</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-purple-300">/compact</td>
+                                    <td class="px-4 py-2 text-gray-300">Summarize and free context</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-purple-300">/clear</td>
+                                    <td class="px-4 py-2 text-gray-300">Fresh start</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-purple-300">/rewind</td>
+                                    <td class="px-4 py-2 text-gray-300">Undo recent changes</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-purple-300">claude -c</td>
+                                    <td class="px-4 py-2 text-gray-300">Resume last session (CLI flag)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-purple-300">claude -r &lt;id&gt;</td>
+                                    <td class="px-4 py-2 text-gray-300">Resume specific session (CLI flag)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Under the Hood -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gray-500/20 flex items-center justify-center">
+                        <i class="fas fa-cogs text-gray-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Under the Hood (Quick Facts)</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Concept</th>
+                                <th class="px-4 py-3 text-left font-semibold">Key Point</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Master Loop</td>
+                                <td class="px-4 py-2 text-gray-300">Simple while(tool_call) — no DAGs, no classifiers</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Tools</td>
+                                <td class="px-4 py-2 text-gray-300">8 core: Bash, Read, Edit, Write, Grep, Glob, Task, TodoWrite</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Context</td>
+                                <td class="px-4 py-2 text-gray-300">~200K tokens, auto-compacts at 75-92%</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Sub-agents</td>
+                                <td class="px-4 py-2 text-gray-300">Isolated context, max depth=1</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Philosophy</td>
+                                <td class="px-4 py-2 text-gray-300">"Less scaffolding, more model" — trust Claude's reasoning</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Plan Mode & Thinking -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+                        <i class="fas fa-brain text-indigo-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Plan Mode & Thinking</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Features</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">Feature</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Activation</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Usage</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300 font-medium">Plan Mode</td>
+                                    <td class="px-4 py-2 font-mono text-purple-300">Shift+Tab × 2 or /plan</td>
+                                    <td class="px-4 py-2 text-gray-300">Explore without modifying</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300 font-medium">OpusPlan</td>
+                                    <td class="px-4 py-2 font-mono text-purple-300">/model opusplan</td>
+                                    <td class="px-4 py-2 text-gray-300">Opus for planning, Sonnet for execution</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300 font-medium">Ultraplan</td>
+                                    <td class="px-4 py-2 font-mono text-purple-300">/ultraplan &lt;prompt&gt;</td>
+                                    <td class="px-4 py-2 text-gray-300">Cloud planning, browser review, terminal stays free</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-b border-white/10 bg-purple-500/10">
+                    <p class="text-purple-300 font-medium">
+                        <i class="fas fa-star mr-2"></i>
+                        <strong>Opus 4.7</strong> (v2.1.114+): Default effort in Claude Code = <strong>xhigh</strong> (all plans). New xhigh level sits between high and max — finer reasoning/latency control.
+                    </p>
+                </div>
+                
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Control Options</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">Control</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Action</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Persistence</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-blue-300">Alt+T</td>
+                                    <td class="px-4 py-2 text-gray-300">Toggle thinking on/off</td>
+                                    <td class="px-4 py-2 text-yellow-400">Session</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-blue-300">/config</td>
+                                    <td class="px-4 py-2 text-gray-300">Enable/disable globally</td>
+                                    <td class="px-4 py-2 text-green-400">Permanent</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-blue-300">/model slider</td>
+                                    <td class="px-4 py-2 text-gray-300">Left/right arrows: low|medium|high|xhigh</td>
+                                    <td class="px-4 py-2 text-yellow-400">Session</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-blue-300">CLAUDE_CODE_EFFORT_LEVEL</td>
+                                    <td class="px-4 py-2 text-gray-300">Env var: low|medium|high|xhigh|max</td>
+                                    <td class="px-4 py-2 text-orange-400">Shell session</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-blue-300">effortLevel setting</td>
+                                    <td class="px-4 py-2 text-gray-300">In settings.json: low|medium|high|xhigh|max</td>
+                                    <td class="px-4 py-2 text-green-400">Permanent</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-b border-white/10 bg-yellow-500/10">
+                    <h3 class="font-semibold mb-2 text-yellow-300">
+                        <i class="fas fa-coins mr-2"></i>
+                        Cost Tip
+                    </h3>
+                    <p class="text-gray-300 text-sm">For simple tasks, Alt+T to disable thinking → faster & cheaper.</p>
+                </div>
+                
+                <div class="p-5">
+                    <h3 class="font-semibold mb-3">Per-Skill Effort</h3>
+                    <p class="text-gray-400 text-sm mb-3">Add effort to skill frontmatter:</p>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm space-y-2">
+                        <p class="text-gray-400">effort: <span class="text-green-300">low</span> — mechanical skills (commit, sync, scaffold)</p>
+                        <p class="text-gray-400">effort: <span class="text-purple-300">high</span> — analytical ones (security-audit, architecture-review)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Model Selection -->
+        <section id="models" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-gem text-yellow-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Quick Model Selection</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-2 text-left font-semibold">Task</th>
+                                <th class="px-4 py-2 text-left font-semibold">Model</th>
+                                <th class="px-4 py-2 text-left font-semibold">Effort</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300">Rename, boilerplate, test gen</td>
+                                <td class="px-4 py-2 text-blue-300 font-medium">Haiku</td>
+                                <td class="px-4 py-2 text-gray-400">low</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300">Feature dev, debug, refactor</td>
+                                <td class="px-4 py-2 text-yellow-300 font-medium">Sonnet</td>
+                                <td class="px-4 py-2 text-gray-400">medium–high</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300">Architecture, security audit</td>
+                                <td class="px-4 py-2 text-purple-300 font-medium">Opus</td>
+                                <td class="px-4 py-2 text-gray-400">high–max</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-3">Dynamic Model Switching</h3>
+                    <p class="text-gray-400 text-sm mb-3">Pattern: Start Sonnet (speed) → swap Opus (complexity) → back Sonnet</p>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-400"><span class="text-gray-500"># Session start (default Sonnet)</span>
+claude
+
+<span class="text-gray-500"># Complex feature encountered</span>
+> "Implement OAuth2 flow with PKCE"
+/model opus  <span class="text-gray-500"># Switch to deep reasoning</span>
+
+<span class="text-gray-500"># Feature complete, back to routine</span>
+/model sonnet  <span class="text-gray-500"># Speed + cost optimization</span></pre>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-3">Best Practices</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-green-400">
+                            <i class="fas fa-check"></i>
+                            <span class="text-sm">Swap on task boundaries, not mid-task</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-green-400">
+                            <i class="fas fa-check"></i>
+                            <span class="text-sm">Use Opus for: architecture decisions, complex debugging, security-critical code</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-green-400">
+                            <i class="fas fa-check"></i>
+                            <span class="text-sm">Use Sonnet for: routine edits, refactoring, test writing</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-green-400">
+                            <i class="fas fa-check"></i>
+                            <span class="text-sm">Use Haiku for: simple fixes, typos, validation checks</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-red-400">
+                            <i class="fas fa-times"></i>
+                            <span class="text-sm">Don't swap mid-implementation (context loss)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-3">Cost Impact</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">Model</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Input</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Output</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Use Case</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-purple-300 font-medium">Opus 4.7</td>
+                                    <td class="px-4 py-2 text-gray-300">$5/MTok</td>
+                                    <td class="px-4 py-2 text-gray-300">$25/MTok</td>
+                                    <td class="px-4 py-2 text-gray-400">Complex reasoning (10-20%)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-yellow-300 font-medium">Sonnet 4.6</td>
+                                    <td class="px-4 py-2 text-gray-300">$3/MTok</td>
+                                    <td class="px-4 py-2 text-gray-300">$15/MTok</td>
+                                    <td class="px-4 py-2 text-gray-400">Most development (70-80%)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-blue-300 font-medium">Haiku 4.5</td>
+                                    <td class="px-4 py-2 text-gray-300">$0.80/MTok</td>
+                                    <td class="px-4 py-2 text-gray-300">$4/MTok</td>
+                                    <td class="px-4 py-2 text-gray-400">Simple validation (5-10%)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MCP Servers -->
+        <section id="mcp" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/20 flex items-center justify-center">
+                        <i class="fas fa-server text-teal-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">MCP Servers</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Server</th>
+                                <th class="px-4 py-3 text-left font-semibold">Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-teal-300 font-medium">Serena</td>
+                                <td class="px-4 py-2 text-gray-300">Indexation + session memory + symbol search</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-teal-300 font-medium">grepai</td>
+                                <td class="px-4 py-2 text-gray-300">Semantic search + call graph analysis</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-teal-300 font-medium">Context7</td>
+                                <td class="px-4 py-2 text-gray-300">Library documentation</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-teal-300 font-medium">Sequential</td>
+                                <td class="px-4 py-2 text-gray-300">Structured reasoning</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-teal-300 font-medium">Playwright</td>
+                                <td class="px-4 py-2 text-gray-300">Browser automation</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-teal-300 font-medium">Postgres</td>
+                                <td class="px-4 py-2 text-gray-300">Database queries</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-teal-300 font-medium">doobidoo</td>
+                                <td class="px-4 py-2 text-gray-300">Semantic memory + multi-client + Knowledge Graph</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-3">Serena Commands</h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300"><span class="text-gray-500"># Initial index</span>
+uvx --from git+https://github.com/oraios/serena serena project index
+
+<span class="text-gray-500"># Force rebuild</span>
+serena project index --force-full
+
+<span class="text-gray-500"># Incremental update (faster)</span>
+serena project index --incremental --parallel 4
+
+<span class="text-gray-500"># Check status</span>
+/mcp</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Custom Components -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-pink-500/20 flex items-center justify-center">
+                        <i class="fas fa-puzzle-piece text-pink-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Creating Custom Components</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <i class="fas fa-robot text-purple-400"></i>
+                        Agent (.claude/agents/my-agent.md)
+                    </h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300">---
+name: my-agent
+description: Use when [trigger]
+model: sonnet
+tools: Read, Write, Edit, Bash
+---
+# Instructions here</pre>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <i class="fas fa-command text-yellow-400"></i>
+                        Command (.claude/commands/my-command.md)
+                    </h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300">---
+description: Brief description
+argument-hint: "&lt;required_arg&gt; [--flag]"
+---
+# Command Name
+Instructions for what to do...
+$ARGUMENTS[0] $ARGUMENTS[1] (or $0 $1)</pre>
+                    </div>
+                </div>
+                
+                <div class="p-5">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <i class="fas fa-hook text-orange-400"></i>
+                        Hook (macOS/Linux: .sh | Windows: .ps1)
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-gray-400 text-sm mb-2">Bash (macOS/Linux):</p>
+                            <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                                <pre class="text-green-300">#!/bin/bash
+INPUT=$(cat)  <span class="text-gray-500"># Process JSON input</span>
+exit 0  <span class="text-gray-500"># 0=continue, 2=block</span></pre>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-sm mb-2">PowerShell (Windows):</p>
+                            <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                                <pre class="text-green-300">$input = [Console]::In.ReadToEnd() | ConvertFrom-Json
+<span class="text-gray-500"># Process JSON input</span>
+exit 0  <span class="text-gray-500"># 0=continue, 2=block</span></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Anti-patterns -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center">
+                        <i class="fas fa-ban text-red-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Anti-patterns</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">❌ Don't</th>
+                                <th class="px-4 py-3 text-left font-semibold">✅ Do</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Vague prompts</td>
+                                <td class="px-4 py-2 text-green-300">Specify file + line with @references</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Accept without reading</td>
+                                <td class="px-4 py-2 text-green-300">Read every diff</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Ignore warnings</td>
+                                <td class="px-4 py-2 text-green-300">Use /compact at 70%</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Skip permissions</td>
+                                <td class="px-4 py-2 text-green-300">Never in production</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Negative constraints only</td>
+                                <td class="px-4 py-2 text-green-300">Provide alternatives</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Prompting Formula -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                        <i class="fas fa-pen-fancy text-blue-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Quick Prompting Formula</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active p-5">
+                <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4 mb-4">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <p class="text-blue-400 font-bold text-lg">WHAT:</p>
+                            <p class="text-gray-400 text-sm">[Concrete deliverable]</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-blue-400 font-bold text-lg">WHERE:</p>
+                            <p class="text-gray-400 text-sm">[File paths]</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-blue-400 font-bold text-lg">HOW:</p>
+                            <p class="text-gray-400 text-sm">[Constraints, approach]</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-blue-400 font-bold text-lg">VERIFY:</p>
+                            <p class="text-gray-400 text-sm">[Success criteria]</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="font-semibold mb-3">Example:</h3>
+                <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                    <pre class="text-gray-300"><span class="text-blue-400">Add input validation</span> to the login form.
+<span class="text-yellow-400">WHERE:</span> src/components/LoginForm.tsx
+<span class="text-green-400">HOW:</span> Use Zod schema, show inline errors
+<span class="text-purple-400">VERIFY:</span> Empty email shows error, invalid format shows error</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLI Flags -->
+        <section id="cli" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+                        <i class="fas fa-terminal text-green-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">CLI Flags Quick Reference</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Flag</th>
+                                <th class="px-4 py-3 text-left font-semibold">Usage</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">-p "query"</td>
+                                <td class="px-4 py-2 text-gray-300">Non-interactive mode (CI/CD)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">-c / --continue</td>
+                                <td class="px-4 py-2 text-gray-300">Continue last session</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">-r / --resume &lt;id&gt;</td>
+                                <td class="px-4 py-2 text-gray-300">Resume specific session</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--teleport</td>
+                                <td class="px-4 py-2 text-gray-300">Teleport session from web</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">remote-control</td>
+                                <td class="px-4 py-2 text-gray-300">Subcommand: start remote control session</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--model sonnet</td>
+                                <td class="px-4 py-2 text-gray-300">Change model</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--add-dir ../lib</td>
+                                <td class="px-4 py-2 text-gray-300">Allow access outside CWD</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--permission-mode plan</td>
+                                <td class="px-4 py-2 text-gray-300">Plan mode</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--tools "Tool1,Tool2"</td>
+                                <td class="px-4 py-2 text-gray-300">Enable specific tools for session</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--max-budget-usd 5.00</td>
+                                <td class="px-4 py-2 text-gray-300">Max API spend limit (print mode)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--system-prompt "..."</td>
+                                <td class="px-4 py-2 text-gray-300">Append custom system prompt</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--worktree / -w</td>
+                                <td class="px-4 py-2 text-gray-300">Run in isolated git worktree</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--dangerously-skip-permissions</td>
+                                <td class="px-4 py-2 text-red-300">Auto-accept (use carefully)</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--debug</td>
+                                <td class="px-4 py-2 text-gray-300">Debug output</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 font-mono text-green-300">--allowedTools "Edit,Read"</td>
+                                <td class="px-4 py-2 text-gray-300">Whitelist tools</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-3">Key CLI Subcommands</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">Command</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">claude project purge [path]</td>
+                                    <td class="px-4 py-2 text-gray-300">Delete all Claude Code state for a project (v2.1.126)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">claude ultrareview [target]</td>
+                                    <td class="px-4 py-2 text-gray-300">Non-interactive cloud code review for CI (v2.1.120)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">claude plugin prune</td>
+                                    <td class="px-4 py-2 text-gray-300">Remove orphaned auto-installed plugin deps (v2.1.121)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">claude plugin details &lt;name&gt;</td>
+                                    <td class="px-4 py-2 text-gray-300">Show plugin inventory and token cost estimate (v2.1.139)</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 font-mono text-green-300">claude --plugin-url &lt;url&gt;</td>
+                                    <td class="px-4 py-2 text-gray-300">Load plugin .zip from URL for this session (v2.1.129)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-3">Debug Commands</h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300">claude --version    <span class="text-gray-500"># Version</span>
+claude update       <span class="text-gray-500"># Check/install updates</span>
+claude doctor       <span class="text-gray-500"># Diagnostic</span>
+claude --debug      <span class="text-gray-500"># Verbose mode</span>
+claude --mcp-debug  <span class="text-gray-500"># Debug MCPs</span>
+/mcp                <span class="text-gray-500"># MCP status (inside Claude)</span></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CI/CD Mode -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                        <i class="fas fa-sync text-purple-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">CI/CD Mode (Headless)</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active p-5">
+                <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                    <pre class="text-green-300"><span class="text-gray-500"># Non-interactive execution</span>
+claude -p "analyze this file" src/api.ts
+
+<span class="text-gray-500"># JSON output</span>
+claude -p "review" --output-format json
+
+<span class="text-gray-500"># Economic model</span>
+claude -p "lint" --model haiku
+
+<span class="text-gray-500"># With auto-accept</span>
+claude -p "fix typos" --dangerously-skip-permissions</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Remote Control -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-cyan-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold">Remote Control — Mobile Access</h2>
+                        <p class="text-xs text-cyan-400">v2.1.51+, Research Preview</p>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="p-5 border-b border-white/10">
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm mb-4">
+                        <pre class="text-green-300"><span class="text-gray-500"># Start from terminal (new session)</span>
+claude remote-control
+
+<span class="text-gray-500"># Or from inside an active session:</span>
+/rc  <span class="text-gray-500"># (or /remote-control)</span></pre>
+                    </div>
+                    <h3 class="font-semibold mb-3">Connect from phone/tablet/browser:</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-300">
+                        <li>Scan the <strong>QR code</strong> (press spacebar after start)</li>
+                        <li>Or open <strong>session URL</strong> in browser / Claude mobile app</li>
+                        <li>Or: <code class="bg-white/10 px-2 py-1 rounded">/mobile</code> → shows App Store + Play Store links</li>
+                    </ol>
+                </div>
+                
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Known Limitations</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">Limitation</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-red-300">1 session at a time</td>
+                                    <td class="px-4 py-2 text-gray-400">Only one remote session active</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-red-300">Slash commands broken</td>
+                                    <td class="px-4 py-2 text-gray-400">/new, /compact = plain text remotely → use from local terminal</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-red-300">Terminal must stay open</td>
+                                    <td class="px-4 py-2 text-gray-400">Closing local terminal ends session</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-red-300">Network timeout</td>
+                                    <td class="px-4 py-2 text-gray-400">~10 min disconnect → session expires</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="p-5">
+                    <h3 class="font-semibold mb-3">Advanced: tmux multi-session</h3>
+                    <p class="text-gray-400 text-sm mb-3">Bypass 1-session limit:</p>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300"><span class="text-gray-500"># Each pane = its own claude session</span>
+tmux new-session -s dev
+
+<span class="text-gray-500"># Run /rc in the pane you want to control remotely</span></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Task Management -->
+        <section id="tasks" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+                        <i class="fas fa-tasks text-indigo-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Task Management (v2.1.16+)</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Two Systems Available</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/5">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold">System</th>
+                                    <th class="px-4 py-2 text-left font-semibold">When to Use</th>
+                                    <th class="px-4 py-2 text-left font-semibold">Persistence</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-indigo-300 font-medium">Tasks API (v2.1.16+)</td>
+                                    <td class="px-4 py-2 text-gray-300">Multi-session projects, dependencies</td>
+                                    <td class="px-4 py-2 text-green-400">✅ Disk</td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-4 py-2 text-gray-300 font-medium">TodoWrite (Legacy)</td>
+                                    <td class="px-4 py-2 text-gray-300">Simple single-session</td>
+                                    <td class="px-4 py-2 text-red-400">❌ Session only</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="p-5 border-b border-white/10">
+                    <h3 class="font-semibold mb-3">Tasks API Commands</h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300"><span class="text-gray-500"># Enable persistence across sessions</span>
+export CLAUDE_CODE_TASK_LIST_ID="project-name" claude
+
+<span class="text-gray-500"># Inside Claude:</span>
+> "Create tasks for auth system with dependencies"
+
+<span class="text-gray-500"># Resume later (new session)</span>
+export CLAUDE_CODE_TASK_LIST_ID="project-name" claude
+> "TaskList to see current state"</pre>
+                    </div>
+                </div>
+                
+                <div class="p-5">
+                    <h3 class="font-semibold mb-3">Key Capabilities</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-indigo-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-folder text-indigo-400 mb-2 text-lg"></i>
+                            <p class="text-indigo-300 text-sm font-medium">Persistent</p>
+                            <p class="text-gray-400 text-xs">Survives session end</p>
+                        </div>
+                        <div class="bg-indigo-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-link text-indigo-400 mb-2 text-lg"></i>
+                            <p class="text-indigo-300 text-sm font-medium">Dependencies</p>
+                            <p class="text-gray-400 text-xs">Task A blocks Task B</p>
+                        </div>
+                        <div class="bg-indigo-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-sync text-indigo-400 mb-2 text-lg"></i>
+                            <p class="text-indigo-300 text-sm font-medium">Multi-session</p>
+                            <p class="text-gray-400 text-xs">Broadcast state</p>
+                        </div>
+                        <div class="bg-indigo-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-chart-bar text-indigo-400 mb-2 text-lg"></i>
+                            <p class="text-indigo-300 text-sm font-medium">Status</p>
+                            <p class="text-gray-400 text-xs">pending → in_progress → completed/failed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Golden Rules -->
+        <section id="rules" class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-crown text-yellow-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">The Golden Rules</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active p-5">
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 bg-white/5 rounded-xl p-4">
+                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                            <span class="text-yellow-400 font-bold">1</span>
+                        </div>
+                        <p class="text-gray-300"><strong class="text-yellow-400">Always review diffs</strong> before accepting</p>
+                    </div>
+                    <div class="flex items-start gap-4 bg-white/5 rounded-xl p-4">
+                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                            <span class="text-yellow-400 font-bold">2</span>
+                        </div>
+                        <p class="text-gray-300"><strong class="text-yellow-400">Use /compact</strong> before context gets critical (>70%)</p>
+                    </div>
+                    <div class="flex items-start gap-4 bg-white/5 rounded-xl p-4">
+                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                            <span class="text-yellow-400 font-bold">3</span>
+                        </div>
+                        <p class="text-gray-300"><strong class="text-yellow-400">Be specific</strong> in requests (WHAT, WHERE, HOW, VERIFY)</p>
+                    </div>
+                    <div class="flex items-start gap-4 bg-white/5 rounded-xl p-4">
+                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                            <span class="text-yellow-400 font-bold">4</span>
+                        </div>
+                        <p class="text-gray-300"><strong class="text-yellow-400">Plan Mode first</strong> for complex/risky tasks</p>
+                    </div>
+                    <div class="flex items-start gap-4 bg-white/5 rounded-xl p-4">
+                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                            <span class="text-yellow-400 font-bold">5</span>
+                        </div>
+                        <p class="text-gray-300"><strong class="text-yellow-400">Create CLAUDE.md</strong> for every project</p>
+                    </div>
+                    <div class="flex items-start gap-4 bg-white/5 rounded-xl p-4">
+                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                            <span class="text-yellow-400 font-bold">6</span>
+                        </div>
+                        <p class="text-gray-300"><strong class="text-yellow-400">Commit frequently</strong> after each completed task</p>
+                    </div>
+                    <div class="flex items-start gap-4 bg-white/5 rounded-xl p-4">
+                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                            <span class="text-yellow-400 font-bold">7</span>
+                        </div>
+                        <p class="text-gray-300"><strong class="text-yellow-400">Know what's sent</strong> — prompts, files, MCP results → Anthropic</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Decision Tree -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-sitemap text-emerald-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Quick Decision Tree</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active p-5">
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300">Simple task</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="text-gray-300">Just ask Claude</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300">Complex task</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="text-gray-300">Tasks API to plan first</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="px-3 py-1 rounded-full bg-red-500/20 text-red-300">Risky change</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="text-gray-300">Plan Mode first</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300">Repeating task</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="text-gray-300">Create agent or command</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="px-3 py-1 rounded-full bg-orange-500/20 text-orange-300">Context full</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="text-gray-300">/compact or /clear</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300">Need docs</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="text-gray-300">Use Context7 MCP</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300">Deep analysis</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="text-gray-300">Use Opus (thinking on by default)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Common Issues -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center">
+                        <i class="fas fa-wrench text-red-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Common Issues Quick Fix</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Problem</th>
+                                <th class="px-4 py-3 text-left font-semibold">Solution</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">"Command not found"</td>
+                                <td class="px-4 py-2 text-gray-300">Check PATH, reinstall: <code class="bg-black/50 px-2 py-1 rounded text-green-300">curl -fsSL https://claude.ai/install.sh | sh</code></td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Context too high (>70%)</td>
+                                <td class="px-4 py-2 text-gray-300">/compact immediately</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Slow responses</td>
+                                <td class="px-4 py-2 text-gray-300">/compact or /clear</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">MCP not working</td>
+                                <td class="px-4 py-2 text-gray-300">claude mcp list, check config</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Permission denied</td>
+                                <td class="px-4 py-2 text-gray-300">Check settings.local.json</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-red-300">Hook blocking</td>
+                                <td class="px-4 py-2 text-gray-300">Check hook exit code, review logic</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="p-5 border-t border-white/10">
+                    <h3 class="font-semibold mb-3">Health Check Script</h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300"><span class="text-gray-500"># macOS/Linux</span>
+which claude && claude doctor && claude mcp list
+
+<span class="text-gray-500"># Windows PowerShell</span>
+where.exe claude; claude doctor; claude mcp list</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cost Optimization -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+                        <i class="fas fa-coins text-green-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Cost Optimization</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Model</th>
+                                <th class="px-4 py-3 text-left font-semibold">Use For</th>
+                                <th class="px-4 py-3 text-left font-semibold">Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-blue-300 font-medium">Haiku</td>
+                                <td class="px-4 py-2 text-gray-300">Simple fixes, reviews</td>
+                                <td class="px-4 py-2 text-green-400">$</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-yellow-300 font-medium">Sonnet</td>
+                                <td class="px-4 py-2 text-gray-300">Most development</td>
+                                <td class="px-4 py-2 text-green-400">$$</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Opus</td>
+                                <td class="px-4 py-2 text-gray-300">Architecture, complex bugs</td>
+                                <td class="px-4 py-2 text-green-400">$$$</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">OpusPlan</td>
+                                <td class="px-4 py-2 text-gray-300">Plan (Opus) + Execute (Sonnet)</td>
+                                <td class="px-4 py-2 text-green-400">$$</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="p-4 text-sm text-gray-400 bg-white/5">
+                    <strong class="text-gray-300">Tip:</strong> Use --add-dir to allow tool access to directories outside your current working directory
+                </p>
+            </div>
+        </section>
+
+        <!-- Community Tools -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gray-500/20 flex items-center justify-center">
+                        <i class="fas fa-users text-gray-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Community Tools</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Tool</th>
+                                <th class="px-4 py-3 text-left font-semibold">Purpose</th>
+                                <th class="px-4 py-3 text-left font-semibold">Install</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">ccusage</td>
+                                <td class="px-4 py-2 text-gray-300">Cost tracking & reports</td>
+                                <td class="px-4 py-2 font-mono text-xs text-green-300">bunx ccusage daily</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">RTK</td>
+                                <td class="px-4 py-2 text-gray-300">Token reduction (60-90%)</td>
+                                <td class="px-4 py-2 font-mono text-xs text-green-300">brew install rtk-ai/tap/rtk</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">claude-code-viewer</td>
+                                <td class="px-4 py-2 text-gray-300">Session history UI</td>
+                                <td class="px-4 py-2 font-mono text-xs text-green-300">npx @kimuson/claude-code-viewer</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-purple-300 font-medium">Entire CLI</td>
+                                <td class="px-4 py-2 text-gray-300">Session checkpoints + governance</td>
+                                <td class="px-4 py-2 text-xs text-gray-400">entire.io (Feb 2026)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Tools -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center">
+                        <i class="fas fa-search text-violet-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Search Tools Quick Reference</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active">
+                <p class="p-4 text-sm text-gray-400 bg-white/5">
+                    <strong>Quick decision (5 seconds):</strong> exact text → rg | exact name → rg/Serena | concept → grepai | structure → ast-grep
+                </p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Task</th>
+                                <th class="px-4 py-3 text-left font-semibold">Tool</th>
+                                <th class="px-4 py-3 text-left font-semibold">Command</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300">"Find TODO comments"</td>
+                                <td class="px-4 py-2 font-mono text-violet-300">rg</td>
+                                <td class="px-4 py-2 font-mono text-xs text-green-300">rg "TODO"</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300">"Find auth code"</td>
+                                <td class="px-4 py-2 font-mono text-violet-300">grepai</td>
+                                <td class="px-4 py-2 font-mono text-xs text-green-300">grepai search "authentication"</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300">"Who calls login?"</td>
+                                <td class="px-4 py-2 font-mono text-violet-300">grepai</td>
+                                <td class="px-4 py-2 font-mono text-xs text-green-300">grepai trace callers "login"</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300">"Get file structure"</td>
+                                <td class="px-4 py-2 font-mono text-violet-300">Serena</td>
+                                <td class="px-4 py-2 font-mono text-xs text-green-300">serena get_symbols_overview</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-2 text-gray-300">"Async without try/catch"</td>
+                                <td class="px-4 py-2 font-mono text-violet-300">ast-grep</td>
+                                <td class="px-4 py-2 font-mono text-xs text-green-300">ast-grep "async function $F"</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="p-4 text-sm text-center text-gray-400">
+                    <strong>Speed:</strong> rg (~20ms) → Serena (~100ms) → ast-grep (~200ms) → grepai (~500ms)
+                </p>
+            </div>
+        </section>
+
+        <!-- Resources -->
+        <section class="glass-card rounded-2xl overflow-hidden mb-6 fade-in">
+            <div class="accordion-header flex items-center justify-between p-5 cursor-pointer hover:bg-white/5 transition" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                        <i class="fas fa-link text-blue-400"></i>
+                    </div>
+                    <h2 class="text-lg font-bold">Resources</h2>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            <div class="accordion-content active p-5">
+                <div class="space-y-3">
+                    <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" class="flex items-center gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition">
+                        <i class="fas fa-book text-blue-400"></i>
+                        <span class="text-gray-300">Official docs: docs.anthropic.com/claude-code</span>
+                    </a>
+                    <a href="https://claudelog.com/" target="_blank" class="flex items-center gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition">
+                        <i class="fas fa-blog text-purple-400"></i>
+                        <span class="text-gray-300">Advanced guide: Claudelog.com - Tips & patterns</span>
+                    </a>
+                    <a href="https://www.florian.bruniaux.com/guides" target="_blank" class="flex items-center gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition">
+                        <i class="fas fa-file-pdf text-red-400"></i>
+                        <span class="text-gray-300">Whitepapers (FR + EN): florian.bruniaux.com/guides</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-sm text-gray-500 mt-12 mb-8">
+            <p>
+                <strong>Author:</strong> Florian BRUNIAUX | <a href="https://methode-aristote.fr" target="_blank" class="text-purple-400 hover:underline">@Méthode Aristote</a>
+            </p>
+            <p class="mt-2">Written with Claude | Last updated: May 2026 | Version 3.40.0</p>
+        </footer>
+    </main>
+
+    <!-- Scroll to Top -->
+    <button id="scrollTop" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 transition flex items-center justify-center shadow-lg opacity-0 pointer-events-none" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <script>
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+            
+            const scrollBtn = document.getElementById('scrollTop');
+            if (winScroll > 300) {
+                scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    target.querySelector('.accordion-header')?.classList.add('active');
+                    target.querySelector('.accordion-content')?.classList.add('active');
+                }
+            });
+        });
+
+        let fontSize = 16;
+        document.getElementById('fontToggle').addEventListener('click', () => {
+            fontSize = fontSize === 16 ? 18 : fontSize === 18 ? 14 : 16;
+            document.body.style.fontSize = fontSize + 'px';
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            document.querySelectorAll('.glass-card').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) || !searchTerm ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

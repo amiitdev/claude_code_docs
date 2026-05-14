@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter: The Core Loop - The Heart of Claude Code</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        code, pre, .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .accordion-content.active {
+            max-height: 5000px;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease-out;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+        .animate-delay-4 { animation-delay: 0.4s; }
+        .animate-delay-5 { animation-delay: 0.5s; }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 35, 0.9);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        .step-number {
+            position: relative;
+        }
+        
+        .step-number::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            width: 2px;
+            height: 30px;
+            background: linear-gradient(to bottom, rgba(139, 92, 246, 0.5), transparent);
+        }
+        
+        .step-number:last-child::after {
+            display: none;
+        }
+        
+        .flow-arrow {
+            animation: flowPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes flowPulse {
+            0%, 100% { opacity: 0.5; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(3px); }
+        }
+        
+        .table-of-contents a {
+            transition: all 0.2s ease;
+        }
+        
+        .table-of-contents a:hover {
+            padding-left: 8px;
+            color: #a78bfa;
+        }
+        
+        .mode-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .mode-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased">
+    <!-- Floating Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 floating-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition">
+                <i class="fas fa-arrow-left"></i>
+                <span class="text-sm font-medium">Back</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <button id="fontToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition tooltip" title="Font Size">
+                    <i class="fas fa-text-height"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-14 left-0 right-0 h-0.5 bg-white/5 z-50">
+        <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-16 px-4 max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm mb-6">
+                <i class="fas fa-heart"></i>
+                <span>The Heart of Claude Code</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 gradient-border">The Core Loop</h1>
+            <p class="text-gray-400 text-lg">Understanding what actually happens after you type a prompt</p>
+        </header>
+
+        <!-- Table of Contents -->
+        <section class="glass-card rounded-2xl p-6 mb-8 fade-in animate-delay-1">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-list text-purple-400"></i>
+                Table of Contents
+            </h2>
+            <nav class="table-of-contents grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-400">
+                <a href="#seven-steps" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-1 text-purple-400"></i>
+                    <span>The 7-Step Loop</span>
+                </a>
+                <a href="#real-example" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-code text-blue-400"></i>
+                    <span>Real VS Code Example</span>
+                </a>
+                <a href="#context" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-brain text-yellow-400"></i>
+                    <span>Context Management</span>
+                </a>
+                <a href="#modes" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-toggle-on text-green-400"></i>
+                    <span>The Three Modes</span>
+                </a>
+                <a href="#framework" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-bullseye text-red-400"></i>
+                    <span>WHAT/WHERE/HOW/VERIFY</span>
+                </a>
+                <a href="#sessions" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-layer-group text-orange-400"></i>
+                    <span>Sessions & Checkpoints</span>
+                </a>
+            </nav>
+        </section>
+
+        <!-- Introduction -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-2">
+            <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                <p class="text-xl text-white font-medium mb-4">
+                    This module is <strong class="text-purple-400">EXTREMELY important</strong> because now you'll finally understand:
+                </p>
+                <p class="text-2xl text-center text-yellow-300 font-semibold">
+                    "What actually happens after I type a prompt?"
+                </p>
+            </div>
+            
+            <div class="mt-6 flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-xl text-orange-400"></i>
+                </div>
+                <div>
+                    <p class="text-gray-300 font-medium">Most beginners imagine AI like magic.</p>
+                    <p class="text-gray-400 mt-2">But Claude Code follows a <strong class="text-white">very structured engineering loop</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7-Step Loop -->
+        <section id="seven-steps" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-3">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-1 text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-purple-400 font-medium">The 7-Step Claude Code Loop</span>
+                        <h2 class="text-xl md:text-2xl font-bold">The Real Workflow</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">The handbook shows this sequence:</p>
+                
+                <!-- Flow Visualization -->
+                <div class="bg-black/50 rounded-xl p-6 mb-6 overflow-x-auto">
+                    <div class="flex items-center justify-center flex-wrap gap-2 md:gap-3">
+                        <div class="px-3 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm font-medium">Prompt</div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-3 py-2 rounded-lg bg-blue-500/20 border border-blue-500/30 text-blue-300 text-sm font-medium">Read</div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-sm font-medium">Analyze</div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-3 py-2 rounded-lg bg-green-500/20 border border-green-500/30 text-green-300 text-sm font-medium">Decide</div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-3 py-2 rounded-lg bg-yellow-500/20 border border-yellow-500/30 text-yellow-300 text-sm font-medium">Propose</div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-3 py-2 rounded-lg bg-orange-500/20 border border-orange-500/30 text-orange-300 text-sm font-medium">Review</div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-3 py-2 rounded-lg bg-red-500/20 border border-red-500/30 text-red-300 text-sm font-medium">Apply</div>
+                    </div>
+                </div>
+                
+                <p class="text-gray-400 text-center">
+                    This is the <strong class="text-white">REAL workflow of agentic development</strong>. Let's break it down like an actual engineer.
+                </p>
+            </div>
+        </section>
+
+        <!-- Real VS Code Example -->
+        <section id="real-example" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-4">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center">
+                        <i class="fas fa-laptop-code text-2xl text-blue-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-blue-400 font-medium">Practical Example</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Real VS Code Example</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <!-- Bug Scenario -->
+                <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5 mb-6">
+                    <h3 class="text-lg font-semibold text-red-400 mb-3 flex items-center gap-2">
+                        <i class="fas fa-bug"></i>
+                        Suppose your app has this bug:
+                    </h3>
+                    <p class="text-white text-xl mb-2">Users cannot login if email contains "+"</p>
+                    <p class="text-gray-400">Example failing email: <code class="bg-black/50 px-2 py-1 rounded text-red-300">amit+test@gmail.com</code></p>
+                </div>
+                
+                <!-- Steps -->
+                <div class="space-y-4">
+                    <!-- Step 1 -->
+                    <div class="step-number bg-white/5 rounded-xl p-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-purple-400 font-bold">1</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-purple-300 text-lg mb-2 flex items-center gap-2">
+                                    <i class="fas fa-keyboard"></i>
+                                    YOU PROMPT
+                                </h4>
+                                <p class="text-gray-400 mb-3">Inside terminal: <code class="bg-black/50 px-2 py-1 rounded text-green-300">claude</code></p>
+                                <div class="bg-black/50 rounded-lg p-4 font-mono text-sm text-purple-300">
+                                    Fix the login bug in src/controllers/auth.js where emails with + symbols fail validation.
+                                </div>
+                                <p class="text-gray-500 text-sm mt-3">This is YOUR instruction.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2 -->
+                    <div class="step-number bg-white/5 rounded-xl p-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-blue-400 font-bold">2</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-blue-300 text-lg mb-2 flex items-center gap-2">
+                                    <i class="fas fa-folder-open"></i>
+                                    CLAUDE READS
+                                </h4>
+                                <p class="text-gray-400 mb-3">Claude now intelligently explores the project.</p>
+                                <p class="text-gray-400 mb-3">Claude may read:</p>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+                                    <div class="flex items-center gap-2 text-green-400 text-sm">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>auth.js</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400 text-sm">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>validators.js</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400 text-sm">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>auth.test.js</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400 text-sm">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>related middleware</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400 text-sm">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>config files</span>
+                                    </div>
+                                </div>
+                                <p class="text-gray-400 mb-3">But it avoids:</p>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    <div class="flex items-center gap-2 text-red-400 text-sm">
+                                        <i class="fas fa-times-circle"></i>
+                                        <span>node_modules</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-red-400 text-sm">
+                                        <i class="fas fa-times-circle"></i>
+                                        <span>irrelevant files</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-red-400 text-sm">
+                                        <i class="fas fa-times-circle"></i>
+                                        <span>entire git history</span>
+                                    </div>
+                                </div>
+                                <div class="mt-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                                    <p class="text-yellow-300 text-sm">
+                                        <i class="fas fa-lightbulb mr-2"></i>
+                                        Reading everything would waste tokens and time
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3 -->
+                    <div class="step-number bg-white/5 rounded-xl p-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-cyan-400 font-bold">3</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-cyan-300 text-lg mb-2 flex items-center gap-2">
+                                    <i class="fas fa-brain"></i>
+                                    CLAUDE ANALYZES
+                                </h4>
+                                <p class="text-gray-400 mb-3">Now the model thinks like an engineer. It may discover:</p>
+                                <div class="bg-black/50 rounded-lg p-4 font-mono text-sm mb-4">
+                                    <span class="text-blue-300">const regex = </span>
+                                    <span class="text-yellow-300">/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[A-Za-z]{2,}$/</span>
+                                    <span class="text-gray-500">;</span>
+                                </div>
+                                <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4">
+                                    <p class="text-red-300 font-medium mb-2">
+                                        <i class="fas fa-exclamation-circle mr-2"></i>
+                                        Problem: regex does NOT allow +
+                                    </p>
+                                </div>
+                                <p class="text-gray-400 mb-2">Claude reasons:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-gray-300 text-sm">where validation happens</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-gray-300 text-sm">possible side effects</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-gray-300 text-sm">whether tests exist</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-gray-300 text-sm">safest minimal fix</span>
+                                </div>
+                                <p class="text-cyan-300 mt-4 font-medium">
+                                    <i class="fas fa-lightbulb mr-2"></i>
+                                    This is actual software reasoning.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 4 -->
+                    <div class="step-number bg-white/5 rounded-xl p-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-green-400 font-bold">4</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-green-300 text-lg mb-2 flex items-center gap-2">
+                                    <i class="fas fa-check-double"></i>
+                                    CLAUDE DECIDES
+                                </h4>
+                                <p class="text-gray-400 mb-3">The handbook explains Claude decides things dynamically.</p>
+                                <p class="text-gray-400 mb-3">Claude may think:</p>
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2 text-gray-300">
+                                        <i class="fas fa-question text-yellow-400"></i>
+                                        <span>Should tests be updated?</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-gray-300">
+                                        <i class="fas fa-question text-yellow-400"></i>
+                                        <span>Could this break existing validation?</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-gray-300">
+                                        <i class="fas fa-question text-yellow-400"></i>
+                                        <span>Do multiple files need changes?</span>
+                                    </div>
+                                </div>
+                                <div class="mt-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+                                    <p class="text-purple-300 text-sm">
+                                        <i class="fas fa-robot mr-2"></i>
+                                        This is what makes it an <strong>agent</strong> instead of static code generator.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 5 -->
+                    <div class="step-number bg-white/5 rounded-xl p-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-yellow-400 font-bold">5</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-yellow-300 text-lg mb-2 flex items-center gap-2">
+                                    <i class="fas fa-file-alt"></i>
+                                    CLAUDE PROPOSES
+                                </h4>
+                                <p class="text-gray-400 mb-3">Claude shows:</p>
+                                <div class="flex flex-wrap gap-3 mb-4">
+                                    <div class="flex items-center gap-2 text-green-400 text-sm">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>code diff</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400 text-sm">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>explanation</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400 text-sm">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>reasoning</span>
+                                    </div>
+                                </div>
+                                <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                                    <p class="text-red-400">- /^[a-zA-Z0-9._-]+@/</p>
+                                    <p class="text-green-400">+ /^[a-zA-Z0-9._+-]+@/</p>
+                                </div>
+                                <div class="mt-4 p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+                                    <p class="text-orange-300 text-sm">
+                                        <i class="fas fa-info-circle mr-2"></i>
+                                        It doesn't silently edit everything blindly — you still review
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 6 -->
+                    <div class="step-number bg-white/5 rounded-xl p-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-orange-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-orange-400 font-bold">6</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-orange-300 text-lg mb-2 flex items-center gap-2">
+                                    <i class="fas fa-eye"></i>
+                                    YOU REVIEW
+                                </h4>
+                                <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4">
+                                    <p class="text-red-300 font-bold text-lg">
+                                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                                        THIS STEP IS CRITICAL
+                                    </p>
+                                    <p class="text-gray-400 mt-2">Never blindly accept changes.</p>
+                                </div>
+                                <p class="text-gray-400 mb-3">You should check:</p>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    <div class="flex items-center gap-2 text-green-400">
+                                        <i class="fas fa-check"></i>
+                                        <span>logic</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400">
+                                        <i class="fas fa-check"></i>
+                                        <span>architecture</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400">
+                                        <i class="fas fa-check"></i>
+                                        <span>security</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400">
+                                        <i class="fas fa-check"></i>
+                                        <span>unnecessary edits</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-green-400">
+                                        <i class="fas fa-check"></i>
+                                        <span>edge cases</span>
+                                    </div>
+                                </div>
+                                <div class="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                                    <p class="text-green-300 text-sm font-medium">
+                                        <i class="fas fa-user-tie mr-2"></i>
+                                        Professional developers ALWAYS review AI output.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 7 -->
+                    <div class="step-number bg-white/5 rounded-xl p-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-red-400 font-bold">7</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-red-300 text-lg mb-2 flex items-center gap-2">
+                                    <i class="fas fa-rocket"></i>
+                                    APPLY
+                                </h4>
+                                <p class="text-gray-400 mb-3">Then Claude updates files. Now you can:</p>
+                                <div class="bg-black/50 rounded-lg p-4 font-mono text-sm mb-4">
+                                    <p class="text-green-300">npm test</p>
+                                    <p class="text-gray-500">or:</p>
+                                    <p class="text-green-300">npm run dev</p>
+                                </div>
+                                <p class="text-red-300 font-medium">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    And verify everything works.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Context Management -->
+        <section id="context" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-brain text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-yellow-400 font-medium">Most Important Concept</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Context</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-xl p-6 mb-6">
+                    <p class="text-xl text-white font-medium mb-2">
+                        This is probably the <strong class="text-yellow-400">single most important technical idea</strong> in Claude Code.
+                    </p>
+                    <p class="text-gray-400">The handbook says context is finite (~200K tokens).</p>
+                </div>
+                
+                <div class="flex items-center justify-center gap-4 mb-6">
+                    <div class="w-20 h-20 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                        <i class="fas fa-brain text-3xl text-purple-400"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-white">=</div>
+                    <div class="px-6 py-3 rounded-xl bg-yellow-500/20 border border-yellow-500/30 text-yellow-300 font-medium">
+                        Claude's working memory
+                    </div>
+                </div>
+                
+                <h3 class="font-semibold mb-4 text-lg">It includes:</h3>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-comment text-2xl text-blue-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">Your prompts</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-robot text-2xl text-purple-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">Claude responses</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-file-code text-2xl text-green-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">File contents</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-search text-2xl text-yellow-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">Project analysis</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-comments text-2xl text-pink-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">Previous discussion</p>
+                    </div>
+                </div>
+                
+                <!-- Real Context Example -->
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <i class="fas fa-box text-orange-400"></i>
+                        Real Context Example
+                    </h3>
+                    <p class="text-gray-400 mb-3">Suppose you ask:</p>
+                    <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 font-mono text-sm text-purple-300 mb-4">
+                        Analyze this full-stack app.
+                    </div>
+                    <p class="text-gray-400 mb-3">Claude reads:</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">backend</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">frontend</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">configs</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">database schema</span>
+                    </div>
+                    <p class="text-gray-400 mb-2">Huge context usage.</p>
+                    <p class="text-gray-400 mb-2">Then later you ask:</p>
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 font-mono text-sm text-blue-300 mb-3">
+                        Add OAuth login.
+                    </div>
+                    <p class="text-gray-400">Claude still remembers earlier architecture. <strong class="text-yellow-400">Context grows continuously.</strong></p>
+                </div>
+                
+                <!-- Context Meter -->
+                <div class="bg-black/50 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <i class="fas fa-gauge-high text-cyan-400"></i>
+                        The Context Meter
+                    </h3>
+                    <p class="text-gray-400 mb-3">Command: <code class="bg-white/10 px-2 py-1 rounded text-purple-300">/status</code></p>
+                    <p class="text-gray-400 mb-3">The handbook explains it may show:</p>
+                    <div class="bg-orange-500/20 border border-orange-500/30 rounded-lg p-4 text-center">
+                        <p class="text-2xl font-bold text-orange-400">Context: 67%</p>
+                    </div>
+                    <p class="text-orange-300 mt-3 font-medium">
+                        <i class="fas fa-bell mr-2"></i>
+                        Meaning: Claude memory is filling up 🚨
+                    </p>
+                </div>
+                
+                <!-- Why Large Context -->
+                <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold text-red-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Why Large Context Becomes Dangerous
+                    </h3>
+                    <p class="text-gray-400 mb-4">At very high context:</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="flex items-center gap-2 text-red-300">
+                            <i class="fas fa-times-circle"></i>
+                            <span>slower reasoning</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-red-300">
+                            <i class="fas fa-times-circle"></i>
+                            <span>forgotten details</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-red-300">
+                            <i class="fas fa-times-circle"></i>
+                            <span>worse decisions</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-red-300">
+                            <i class="fas fa-times-circle"></i>
+                            <span>token waste</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mt-4">This is why context management matters.</p>
+                </div>
+                
+                <!-- Compact Command -->
+                <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-5">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                            <i class="fas fa-broom text-xl text-purple-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-purple-300 text-lg flex items-center gap-2">
+                                <i class="fas fa-broom"></i>
+                                /compact = Memory Cleanup Command
+                            </h3>
+                            <p class="text-gray-400 text-sm">Your "safety valve"</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-4">What it does:</p>
+                    <div class="grid grid-cols-2 gap-2 mb-4">
+                        <div class="flex items-center gap-2 text-green-400 text-sm">
+                            <i class="fas fa-check"></i>
+                            <span>summarizes old conversation</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-green-400 text-sm">
+                            <i class="fas fa-check"></i>
+                            <span>removes unnecessary history</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-green-400 text-sm">
+                            <i class="fas fa-check"></i>
+                            <span>frees memory</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-green-400 text-sm">
+                            <i class="fas fa-check"></i>
+                            <span>keeps session alive</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                        <p class="text-yellow-300 text-sm font-medium">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            VERY important in long coding sessions.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Real Workflow -->
+                <div class="bg-white/5 rounded-xl p-5 mt-6">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <i class="fas fa-code-branch text-blue-400"></i>
+                        Real Developer Workflow
+                    </h3>
+                    <p class="text-gray-400 mb-3">Imagine after 3 hours:</p>
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-500/20 border border-orange-500/30 text-orange-300 font-medium mb-4">
+                        <i class="fas fa-gauge-high"></i>
+                        Context: 82%
+                    </div>
+                    <p class="text-gray-400">You should probably run:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300">
+                        /compact
+                    </div>
+                    <p class="text-gray-400 mt-3">before continuing large tasks.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Three Modes -->
+        <section id="modes" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-toggle-on text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-green-400 font-medium">SUPER Practical</span>
+                        <h2 class="text-xl md:text-2xl font-bold">The Three Modes</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Normal Mode -->
+                    <div class="mode-card bg-green-500/10 border border-green-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-green-500/20 px-4 py-3 flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-green-500/30 flex items-center justify-center">
+                                <span class="text-green-400 font-bold">🟢</span>
+                            </div>
+                            <h3 class="font-semibold text-green-300">1. Normal Mode</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 text-sm mb-3">Default behavior.</p>
+                            <p class="text-gray-400 text-sm mb-3">Flow:</p>
+                            <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-4">
+                                Ask → analyze → modify immediately
+                            </div>
+                            <p class="text-gray-400 text-sm mb-3">Good for:</p>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>bug fixes</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>small refactors</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>tiny features</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 bg-black/50 rounded-lg p-3">
+                                <p class="text-gray-400 text-sm">Example:</p>
+                                <p class="text-green-300 text-sm font-mono mt-1">Fix mobile navbar overflow issue.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Plan Mode -->
+                    <div class="mode-card bg-yellow-500/10 border border-yellow-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-yellow-500/20 px-4 py-3 flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-yellow-500/30 flex items-center justify-center">
+                                <span class="text-yellow-400 font-bold">🟡</span>
+                            </div>
+                            <h3 class="font-semibold text-yellow-300">2. Plan Mode</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 text-sm mb-3">Command: <code class="bg-white/10 px-2 py-1 rounded text-yellow-300">/plan</code></p>
+                            <p class="text-gray-400 text-sm mb-3">Now Claude plans BEFORE changing code.</p>
+                            <p class="text-gray-400 text-sm mb-3">The handbook recommends this for <strong class="text-yellow-400">risky work</strong>.</p>
+                            <div class="mt-4 bg-black/50 rounded-lg p-3">
+                                <p class="text-gray-400 text-sm">Real Example:</p>
+                                <p class="text-yellow-300 text-sm font-mono mt-1">/plan Refactor authentication from sessions to JWT.</p>
+                            </div>
+                            <div class="mt-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                                <p class="text-yellow-300 text-sm">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    NOW you approve first. This is MUCH safer.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Think Mode -->
+                    <div class="mode-card bg-red-500/10 border border-red-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-red-500/20 px-4 py-3 flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-red-500/30 flex items-center justify-center">
+                                <span class="text-red-400 font-bold">🔴</span>
+                            </div>
+                            <h3 class="font-semibold text-red-300">3. Think Mode</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 text-sm mb-3">Command: <code class="bg-white/10 px-2 py-1 rounded text-red-300">/think</code></p>
+                            <p class="text-gray-400 text-sm mb-3">This exposes deeper reasoning.</p>
+                            <p class="text-gray-400 text-sm mb-3">Good for:</p>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 text-red-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>architecture</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-red-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>security analysis</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-red-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>difficult bugs</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-red-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>performance issues</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                                <p class="text-green-300 text-sm font-medium">
+                                    <i class="fas fa-lightbulb mr-2"></i>
+                                    This mode is AMAZING for learning.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHAT/WHERE/HOW/VERIFY Framework -->
+        <section id="framework" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center">
+                        <i class="fas fa-bullseye text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">GOLD for Prompting</span>
+                        <h2 class="text-xl md:text-2xl font-bold">The WHAT/WHERE/HOW/VERIFY Framework</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="bg-gradient-to-r from-red-500/20 to-orange-500/20 border border-red-500/30 rounded-xl p-5 mb-6">
+                    <p class="text-xl font-medium text-red-300">
+                        <i class="fas fa-star mr-2"></i>
+                        This is GOLD for prompting.
+                    </p>
+                </div>
+                
+                <!-- Weak vs Strong -->
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-red-500/20 px-4 py-3">
+                            <h3 class="font-semibold text-red-400 flex items-center gap-2">
+                                <i class="fas fa-times-circle"></i>
+                                ❌ Weak Prompt
+                            </h3>
+                        </div>
+                        <div class="p-5">
+                            <div class="bg-black/50 rounded-lg p-4 font-mono text-sm text-red-300 mb-4">
+                                Fix the bugs.
+                            </div>
+                            <p class="text-red-400 font-semibold">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                                Terrible.
+                            </p>
+                            <p class="text-gray-400 text-sm mt-2">Claude must guess everything.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-green-500/20 px-4 py-3">
+                            <h3 class="font-semibold text-green-400 flex items-center gap-2">
+                                <i class="fas fa-check-circle"></i>
+                                ✅ Strong Prompt
+                            </h3>
+                        </div>
+                        <div class="p-5">
+                            <div class="bg-black/50 rounded-lg p-4 font-mono text-sm text-green-300">
+                                Fix login failure for emails containing + symbols WHERE: src/controllers/auth.js line 78 HOW: Update regex without changing other validation behavior VERIFY: Existing auth tests should pass
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Framework Breakdown -->
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold mb-4">Now Claude has:</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-purple-500/10 rounded-xl p-4 text-center">
+                            <p class="text-purple-400 font-bold text-xl mb-2">WHAT</p>
+                            <p class="text-gray-400 text-sm">goal</p>
+                        </div>
+                        <div class="bg-blue-500/10 rounded-xl p-4 text-center">
+                            <p class="text-blue-400 font-bold text-xl mb-2">WHERE</p>
+                            <p class="text-gray-400 text-sm">scope</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-xl p-4 text-center">
+                            <p class="text-green-400 font-bold text-xl mb-2">HOW</p>
+                            <p class="text-gray-400 text-sm">constraints</p>
+                        </div>
+                        <div class="bg-yellow-500/10 rounded-xl p-4 text-center">
+                            <p class="text-yellow-400 font-bold text-xl mb-2">VERIFY</p>
+                            <p class="text-gray-400 text-sm">expected result</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-4 bg-gradient-to-r from-purple-500/20 to-green-500/20 border border-purple-500/30 rounded-lg">
+                        <p class="text-center text-white font-medium">
+                            This dramatically improves results.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessions & Checkpoints -->
+        <section id="sessions" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-layer-group text-2xl text-orange-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Session Concept & Checkpoints</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold mb-4">Session Lifecycle</h3>
+                    <p class="text-gray-400 mb-4">The handbook explains sessions are temporary.</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-green-500/10 rounded-xl p-4">
+                            <p class="text-green-400 font-medium mb-2">Session starts when:</p>
+                            <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300">
+                                claude
+                            </div>
+                        </div>
+                        <div class="bg-red-500/10 rounded-xl p-4">
+                            <p class="text-red-400 font-medium mb-2">Session ends when:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <code class="bg-black/50 px-2 py-1 rounded text-red-300 text-sm">exit</code>
+                                <code class="bg-black/50 px-2 py-1 rounded text-red-300 text-sm">/clear</code>
+                                <code class="bg-black/50 px-2 py-1 rounded text-red-300 text-sm">close workflow</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/30 rounded-xl p-5">
+                    <h3 class="font-semibold text-orange-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-save"></i>
+                        Checkpoints - Very Useful Feature
+                    </h3>
+                    <p class="text-gray-400 mb-4">Think of it like save-game system for coding sessions.</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-black/50 rounded-lg p-4">
+                            <p class="text-gray-400 text-sm mb-2">Save progress:</p>
+                            <div class="font-mono text-sm text-green-300">
+                                /checkpoint save "jwt auth completed"
+                            </div>
+                        </div>
+                        <div class="bg-black/50 rounded-lg p-4">
+                            <p class="text-gray-400 text-sm mb-2">Restore later:</p>
+                            <div class="font-mono text-sm text-green-300">
+                                /checkpoint load "jwt auth completed"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real-World Lesson -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-fire text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">Most Important Real-World Lesson</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Claude Code Works BEST When...</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-300 text-lg mb-6">
+                    Claude Code works <strong class="text-red-400">BEST</strong> when you behave like a <strong class="text-yellow-400">good engineering lead</strong>.
+                </p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-bullseye text-2xl text-green-400 mb-2"></i>
+                        <p class="text-gray-300 font-medium">clear tasks</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-compress-arrows-alt text-2xl text-blue-400 mb-2"></i>
+                        <p class="text-gray-300 font-medium">clear scope</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-lock text-2xl text-yellow-400 mb-2"></i>
+                        <p class="text-gray-300 font-medium">clear constraints</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-search text-2xl text-purple-400 mb-2"></i>
+                        <p class="text-gray-300 font-medium">iterative review</p>
+                    </div>
+                </div>
+                
+                <p class="text-center text-red-400 font-medium">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    Bad instructions produce bad outcomes.
+                </p>
+            </div>
+        </section>
+
+        <!-- Core Philosophy -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                        <i class="fas fa-gem text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">The Core Philosophy</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-red-400 mb-4">Claude Code is NOT:</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times"></i>
+                                <span>magic</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times"></i>
+                                <span>autocomplete</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-green-400 mb-4">Claude Code IS:</h3>
+                        <div class="flex items-center gap-2 text-green-300">
+                            <i class="fas fa-check"></i>
+                            <span>an iterative engineering loop</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                    <h3 class="font-semibold text-purple-300 mb-4 text-center">That loop is:</h3>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <span class="px-4 py-2 rounded-full bg-purple-500/20 text-purple-300 font-medium">Read</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="px-4 py-2 rounded-full bg-blue-500/20 text-blue-300 font-medium">Understand</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="px-4 py-2 rounded-full bg-cyan-500/20 text-cyan-300 font-medium">Reason</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="px-4 py-2 rounded-full bg-green-500/20 text-green-300 font-medium">Decide</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="px-4 py-2 rounded-full bg-yellow-500/20 text-yellow-300 font-medium">Propose</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="px-4 py-2 rounded-full bg-orange-500/20 text-orange-300 font-medium">Review</span>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <span class="px-4 py-2 rounded-full bg-red-500/20 text-red-300 font-medium">Apply</span>
+                    </div>
+                    <p class="text-center text-gray-400 mt-4">
+                        Everything in Claude Code revolves around this.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation -->
+        <nav class="flex flex-col sm:flex-row gap-4 justify-between mt-12">
+            <a href="core_loop.html" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-gray-300">
+                <i class="fas fa-arrow-left"></i>
+                <span>Previous</span>
+            </a>
+            <a href="#" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 transition text-white font-medium">
+                <span>Next</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </nav>
+    </main>
+
+    <!-- Scroll to Top -->
+    <button id="scrollTop" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 transition flex items-center justify-center shadow-lg opacity-0 pointer-events-none" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <script>
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+            
+            const scrollBtn = document.getElementById('scrollTop');
+            if (winScroll > 300) {
+                scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.table-of-contents a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        let fontSize = 16;
+        document.getElementById('fontToggle').addEventListener('click', () => {
+            fontSize = fontSize === 16 ? 18 : fontSize === 18 ? 14 : 16;
+            document.body.style.fontSize = fontSize + 'px';
+        });
+    </script>
+</body>
+</html>

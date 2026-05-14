@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter: Hooks & Events</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        code, pre, .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .accordion-content.active {
+            max-height: 5000px;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease-out;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+        .animate-delay-4 { animation-delay: 0.4s; }
+        .animate-delay-5 { animation-delay: 0.5s; }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 35, 0.9);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        .table-of-contents a {
+            transition: all 0.2s ease;
+        }
+        
+        .table-of-contents a:hover {
+            padding-left: 8px;
+            color: #a78bfa;
+        }
+        
+        .event-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .event-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+        
+        .event-card.pre::before {
+            background: linear-gradient(to right, #eab308, #facc15);
+        }
+        
+        .event-card.post::before {
+            background: linear-gradient(to right, #22c55e, #4ade80);
+        }
+        
+        .flow-arrow {
+            animation: flowPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes flowPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        .exit-code {
+            transition: all 0.2s ease;
+        }
+        
+        .exit-code:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased">
+    <!-- Floating Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 floating-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition">
+                <i class="fas fa-arrow-left"></i>
+                <span class="text-sm font-medium">Back</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <button id="fontToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition" title="Font Size">
+                    <i class="fas fa-text-height"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-14 left-0 right-0 h-0.5 bg-white/5 z-50">
+        <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-16 px-4 max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm mb-6">
+                <i class="fas fa-hook"></i>
+                <span>Event Automation</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 gradient-border">Hooks & Events</h1>
+            <p class="text-gray-400 text-lg">Real automation engineering</p>
+        </header>
+
+        <!-- Table of Contents -->
+        <section class="glass-card rounded-2xl p-6 mb-8 fade-in animate-delay-1">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-list text-purple-400"></i>
+                Table of Contents
+            </h2>
+            <nav class="table-of-contents grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-400">
+                <a href="#what-are-hooks" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-brain text-blue-400"></i>
+                    <span>What Hooks Are</span>
+                </a>
+                <a href="#events" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-bolt text-yellow-400"></i>
+                    <span>Hook Events</span>
+                </a>
+                <a href="#exit-codes" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-code text-green-400"></i>
+                    <span>Exit Codes</span>
+                </a>
+                <a href="#patterns" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-layer-group text-orange-400"></i>
+                    <span>Real Patterns</span>
+                </a>
+                <a href="#registering" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-cog text-purple-400"></i>
+                    <span>Registering Hooks</span>
+                </a>
+                <a href="#debugging" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-bug text-red-400"></i>
+                    <span>Debugging Hooks</span>
+                </a>
+            </nav>
+        </section>
+
+        <!-- Introduction -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-2">
+            <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                <p class="text-xl text-white font-medium mb-4">
+                    Now we enter <strong class="text-purple-400">REAL automation engineering</strong>.
+                </p>
+                <p class="text-gray-400 mb-4">This module teaches Claude Code event automation using:</p>
+                <div class="flex items-center justify-center gap-4">
+                    <div class="w-16 h-16 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                        <i class="fas fa-hook text-3xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-white">🪝 Hooks</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-book text-xl text-green-400"></i>
+                </div>
+                <div>
+                    <p class="text-gray-400">
+                        The handbook defines hooks as: <strong class="text-white">scripts that automatically run when certain events happen</strong>.
+                    </p>
+                    <p class="text-red-400 mt-2">
+                        <i class="fas fa-exclamation-circle mr-2"></i>
+                        This is VERY important in professional development.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- What Hooks Actually Are -->
+        <section id="what-are-hooks" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-3">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-brain text-2xl text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">What Hooks Actually Are</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">Think of hooks like:</p>
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <span class="px-6 py-3 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-300 font-medium">
+                        <i class="fas fa-shield mr-2"></i>
+                        automatic safety guards
+                    </span>
+                    <span class="px-6 py-3 rounded-xl bg-blue-500/20 border border-blue-500/30 text-blue-300 font-medium">
+                        <i class="fas fa-bolt mr-2"></i>
+                        automation triggers
+                    </span>
+                </div>
+                <p class="text-gray-400 mb-4">They run:</p>
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <p class="text-blue-300 font-medium">before actions</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <p class="text-green-300 font-medium">after actions</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <p class="text-purple-300 font-medium">during workflows</p>
+                    </div>
+                </div>
+                <p class="text-gray-400">WITHOUT manually remembering everything.</p>
+            </div>
+        </section>
+
+        <!-- Real-Life Example -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-lightbulb text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real-Life Example</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">Suppose you try:</p>
+                <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-4">
+                    git commit -m "Fix login bug"
+                </div>
+                <p class="text-gray-400 mb-4">Before commit completes… a hook automatically checks:</p>
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="flex items-center gap-2 text-green-300 bg-green-500/10 rounded-lg p-3">
+                        <i class="fas fa-check"></i>
+                        <span>no API keys leaked</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-green-300 bg-green-500/10 rounded-lg p-3">
+                        <i class="fas fa-check"></i>
+                        <span>tests pass</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-green-300 bg-green-500/10 rounded-lg p-3">
+                        <i class="fas fa-check"></i>
+                        <span>no console.log</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-green-300 bg-green-500/10 rounded-lg p-3">
+                        <i class="fas fa-check"></i>
+                        <span>formatting correct</span>
+                    </div>
+                </div>
+                <p class="text-gray-400 mb-4">If something is wrong:</p>
+                <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
+                    <p class="text-red-300 font-medium text-center">
+                        <i class="fas fa-times-circle mr-2"></i>
+                        commit blocked
+                    </p>
+                </div>
+                <p class="text-gray-400 text-center mt-4 text-sm">That's a hook.</p>
+            </div>
+        </section>
+
+        <!-- Why Hooks Matter -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-shield-halved text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Why Hooks Matter</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">Humans forget things constantly. Hooks automate protection against:</p>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                    <div class="bg-red-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-key text-xl text-red-400 mb-2"></i>
+                        <p class="text-red-300 text-sm">leaked secrets</p>
+                    </div>
+                    <div class="bg-red-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-bug text-xl text-red-400 mb-2"></i>
+                        <p class="text-red-300 text-sm">broken commits</p>
+                    </div>
+                    <div class="bg-red-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-code text-xl text-red-400 mb-2"></i>
+                        <p class="text-red-300 text-sm">bad formatting</p>
+                    </div>
+                    <div class="bg-red-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-flask text-xl text-red-400 mb-2"></i>
+                        <p class="text-red-300 text-sm">missing tests</p>
+                    </div>
+                    <div class="bg-red-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-cloud text-xl text-red-400 mb-2"></i>
+                        <p class="text-red-300 text-sm">deployment mistakes</p>
+                    </div>
+                </div>
+                <p class="text-center text-purple-300 font-medium text-lg">
+                    <i class="fas fa-star mr-2"></i>
+                    This is HUGE in professional teams.
+                </p>
+            </div>
+        </section>
+
+        <!-- Hook Flow -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-cyan-500/20 flex items-center justify-center">
+                        <i class="fas fa-stream text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Hook Flow</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6 text-center">Example:</p>
+                <div class="bg-black/50 rounded-xl p-6 mb-6">
+                    <div class="flex items-center justify-center flex-wrap gap-3">
+                        <div class="px-4 py-3 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-300 font-medium">
+                            <i class="fas fa-keyboard mr-2"></i>
+                            You commit
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-4 py-3 rounded-lg bg-blue-500/20 border border-blue-500/30 text-blue-300 font-medium">
+                            <i class="fas fa-hook mr-2"></i>
+                            hook runs
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-4 py-3 rounded-lg bg-yellow-500/20 border border-yellow-500/30 text-yellow-300 font-medium">
+                            <i class="fas fa-search mr-2"></i>
+                            validation
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500 flow-arrow"></i>
+                        <div class="px-4 py-3 rounded-lg bg-green-500/20 border border-green-500/30 text-green-300 font-medium">
+                            <i class="fas fa-check mr-2"></i>
+                            allowed/blocked
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-center">Simple but powerful.</p>
+            </div>
+        </section>
+
+        <!-- Hook Events -->
+        <section id="events" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-red-500/20 flex items-center justify-center">
+                        <i class="fas fa-bolt text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Hook Events</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-6">The handbook lists common events:</p>
+                
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <!-- PreToolUse -->
+                    <div class="event-card pre bg-yellow-500/10 border border-yellow-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-yellow-500/20 px-4 py-3">
+                            <span class="text-xl mr-2">🟡</span>
+                            <h3 class="inline font-semibold text-yellow-300">PreToolUse</h3>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-gray-400 text-sm mb-3">Runs BEFORE Claude uses tool.</p>
+                            <p class="text-yellow-300 text-sm font-medium mb-2">Use for:</p>
+                            <div class="space-y-1 text-sm">
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fas fa-check text-yellow-400 text-xs"></i>
+                                    <span>validate dangerous commands</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fas fa-check text-yellow-400 text-xs"></i>
+                                    <span>block risky operations</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- PostToolUse -->
+                    <div class="event-card post bg-green-500/10 border border-green-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-green-500/20 px-4 py-3">
+                            <span class="text-xl mr-2">🟢</span>
+                            <h3 class="inline font-semibold text-green-300">PostToolUse</h3>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-gray-400 text-sm mb-3">Runs AFTER tool execution.</p>
+                            <p class="text-green-300 text-sm font-medium mb-2">Use for:</p>
+                            <div class="space-y-1 text-sm">
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fas fa-check text-green-400 text-xs"></i>
+                                    <span>log results</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fas fa-check text-green-400 text-xs"></i>
+                                    <span>analyze outputs</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fas fa-check text-green-400 text-xs"></i>
+                                    <span>send notifications</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- PreCommit -->
+                    <div class="event-card pre bg-red-500/10 border border-red-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-red-500/20 px-4 py-3">
+                            <span class="text-xl mr-2">🔴</span>
+                            <h3 class="inline font-semibold text-red-300">PreCommit</h3>
+                            <span class="ml-2 text-xs bg-red-500/30 px-2 py-1 rounded text-red-200">MOST common</span>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-gray-400 text-sm mb-3">Runs before: git commit</p>
+                            <p class="text-red-300 text-sm font-medium mb-2">Used for:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">tests</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">linting</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">validation</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- PostPush -->
+                    <div class="event-card post bg-blue-500/10 border border-blue-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-blue-500/20 px-4 py-3">
+                            <span class="text-xl mr-2">🔵</span>
+                            <h3 class="inline font-semibold text-blue-300">PostPush</h3>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-gray-400 text-sm mb-3">Runs after: git push</p>
+                            <p class="text-blue-300 text-sm font-medium mb-2">Used for:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">deployment</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">Slack</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">CI/CD</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Where Hooks Live -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-folder text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Where Hooks Live</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">The handbook explains: <code class="bg-white/10 px-2 py-1 rounded">.claude/hooks/</code></p>
+                
+                <div class="bg-black/50 rounded-xl p-5 mb-6">
+                    <pre class="text-green-400 font-mono text-sm"><span class="text-blue-400">my-project/</span>
+└── <span class="text-blue-400">.claude/</span>
+    └── <span class="text-blue-400">hooks/</span>
+        ├── <span class="text-yellow-400">security-check.sh</span>
+        └── <span class="text-yellow-400">notify-team.sh</span></pre>
+                </div>
+                
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold text-purple-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-info-circle"></i>
+                        Hooks Are Just Scripts
+                    </h3>
+                    <p class="text-gray-400 mb-3">Usually:</p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="px-4 py-2 rounded-lg bg-green-500/20 text-green-300">
+                            <i class="fas fa-terminal mr-2"></i>
+                            Bash scripts on Linux/macOS
+                        </div>
+                        <div class="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-300">
+                            <i class="fas fa-terminal mr-2"></i>
+                            PowerShell on Windows
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-4">
+                        Claude doesn't magically create hook system. It executes actual scripts.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Your First Hook -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Your First Hook</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">File: <code class="bg-white/10 px-2 py-1 rounded">.claude/hooks/security-check.sh</code></p>
+                
+                <div class="bg-black/50 rounded-xl p-5 mb-6">
+                    <pre class="text-green-300 font-mono text-sm"><span class="text-gray-500">#!/bin/bash</span>
+<span class="text-purple-400">if</span> grep -r <span class="text-yellow-300">"sk_live_"</span> .; <span class="text-purple-400">then</span>
+  <span class="text-red-400">echo</span> <span class="text-yellow-300">"❌ Stripe secret key found!"</span>
+  <span class="text-purple-400">exit 1</span>
+<span class="text-purple-400">fi</span>
+<span class="text-purple-400">exit 0</span></pre>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                        <p class="text-gray-400 mb-2">If hook detects:</p>
+                        <p class="text-red-300 font-medium">Stripe production key</p>
+                    </div>
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                        <p class="text-gray-400 mb-2">Then:</p>
+                        <p class="text-red-300 font-medium">commit blocked immediately</p>
+                    </div>
+                </div>
+                
+                <p class="text-center text-green-300 mt-4">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    VERY useful.
+                </p>
+            </div>
+        </section>
+
+        <!-- Exit Codes -->
+        <section id="exit-codes" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-code text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">SUPER Important</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Exit Codes</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">The handbook explains:</p>
+                
+                <div class="overflow-x-auto mb-6">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Exit Code</th>
+                                <th class="px-4 py-3 text-left font-semibold">Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-3">
+                                    <span class="exit-code px-3 py-1 rounded-full bg-green-500/20 text-green-300 font-mono font-bold">0</span>
+                                </td>
+                                <td class="px-4 py-3 text-green-300">success</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3">
+                                    <span class="exit-code px-3 py-1 rounded-full bg-red-500/20 text-red-300 font-mono font-bold">1</span>
+                                </td>
+                                <td class="px-4 py-3 text-red-300">failure/block</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3">
+                                    <span class="exit-code px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-300 font-mono font-bold">2</span>
+                                </td>
+                                <td class="px-4 py-3 text-yellow-300">warning only</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold text-purple-400 mb-4">Real Mental Model</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-green-500/10 rounded-lg p-4 text-center">
+                            <p class="text-2xl font-bold text-green-400 mb-2">exit 0</p>
+                            <p class="text-green-300">= allow</p>
+                        </div>
+                        <div class="bg-red-500/10 rounded-lg p-4 text-center">
+                            <p class="text-2xl font-bold text-red-400 mb-2">exit 1</p>
+                            <p class="text-red-300">= stop</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                    <p class="text-purple-300 text-center">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        This is standard Unix/Linux behavior. VERY important for developers.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real Hook Patterns -->
+        <section id="patterns" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-layer-group text-2xl text-orange-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real Hook Patterns</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="space-y-6">
+                    <!-- Pattern 1 -->
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fas fa-shield-halved text-2xl text-red-400"></i>
+                            <h3 class="text-lg font-semibold text-red-400">Pattern 1 — Security Validation</h3>
+                        </div>
+                        <p class="text-gray-400 mb-3">Checks before commit:</p>
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+                            <div class="flex items-center gap-2 text-red-300 text-sm">
+                                <i class="fas fa-times"></i>
+                                <span>API keys</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300 text-sm">
+                                <i class="fas fa-times"></i>
+                                <span>secrets</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300 text-sm">
+                                <i class="fas fa-times"></i>
+                                <span>console.log</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300 text-sm">
+                                <i class="fas fa-times"></i>
+                                <span>unsafe code</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 text-sm">This prevents embarrassing production leaks.</p>
+                    </div>
+                    
+                    <!-- Pattern 2 -->
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fas fa-bullhorn text-2xl text-blue-400"></i>
+                            <h3 class="text-lg font-semibold text-blue-400">Pattern 2 — Notifications</h3>
+                        </div>
+                        <p class="text-gray-400 mb-3">After push (git push):</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-sm">notify Slack</span>
+                            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-sm">notify Discord</span>
+                            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-sm">trigger deployment</span>
+                            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-sm">send email</span>
+                        </div>
+                        <p class="text-gray-400 text-sm">Very common in teams.</p>
+                    </div>
+                    
+                    <!-- Pattern 3 -->
+                    <div class="bg-orange-500/10 border border-orange-500/30 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fas fa-box text-2xl text-orange-400"></i>
+                            <h3 class="text-lg font-semibold text-orange-400">Pattern 3 — Dependency Validation</h3>
+                        </div>
+                        <p class="text-gray-400 mb-3">Suppose: package.json changed but:</p>
+                        <div class="bg-red-500/10 rounded-lg p-3 text-center mb-4">
+                            <p class="text-red-300 font-medium">package-lock.json missing</p>
+                        </div>
+                        <p class="text-gray-400 text-sm">Hook warns developer. This prevents broken installs.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Registering Hooks -->
+        <section id="registering" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                        <i class="fas fa-cog text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Registering Hooks</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">Hooks must be connected in: <code class="bg-white/10 px-2 py-1 rounded">.claude/settings.json</code></p>
+                <p class="text-gray-400 mb-6">The handbook gives this structure:</p>
+                
+                <div class="bg-black/50 rounded-xl p-5 mb-6">
+                    <pre class="text-green-300 font-mono text-sm">{
+  <span class="text-purple-400">"hooks"</span>: {
+    <span class="text-purple-400">"pre_commit"</span>: [<span class="text-yellow-300">"security-check.sh"</span>]
+  }
+}</pre>
+                </div>
+                
+                <p class="text-gray-400 text-center">
+                    Now Claude knows: which scripts to execute for which events
+                </p>
+            </div>
+        </section>
+
+        <!-- Best Practices -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-yellow-400 font-medium">VERY Important</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Best Practices</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-green-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-check-circle"></i>
+                            Good Hooks
+                        </h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-bolt text-xs"></i>
+                                <span>fast</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-shield text-xs"></i>
+                                <span>safe</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-check text-xs"></i>
+                                <span>predictable</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-eye text-xs"></i>
+                                <span>read-only validation</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-comment text-xs"></i>
+                                <span>clear messages</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-red-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-times-circle"></i>
+                            Bad Hooks
+                        </h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times text-xs"></i>
+                                <span>slow</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times text-xs"></i>
+                                <span>destructive</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times text-xs"></i>
+                                <span>network-dependent</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times text-xs"></i>
+                                <span>overly strict</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-3">Bad hooks make developers angry 😂</p>
+                    </div>
+                </div>
+                
+                <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
+                    <p class="text-yellow-300 text-center">
+                        <i class="fas fa-clock mr-2"></i>
+                        Hooks should usually finish within seconds
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Safe Hook Template -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center">
+                        <i class="fas fa-template text-2xl text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Safe Hook Template</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-4">The handbook gives a robust shell template.</p>
+                <p class="text-gray-400 mb-4">One VERY important line:</p>
+                
+                <div class="bg-black/50 rounded-lg p-4 font-mono text-lg text-green-300 mb-6">
+                    set -euo pipefail
+                </div>
+                
+                <p class="text-gray-400 mb-4">This is advanced shell safety. Meaning:</p>
+                <div class="space-y-2 mb-6">
+                    <div class="flex items-center gap-2 text-green-300">
+                        <i class="fas fa-check"></i>
+                        <span>fail immediately on errors</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-green-300">
+                        <i class="fas fa-check"></i>
+                        <span>avoid undefined variables</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-green-300">
+                        <i class="fas fa-check"></i>
+                        <span>safer scripts</span>
+                    </div>
+                </div>
+                
+                <p class="text-purple-300 text-center">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    VERY useful Linux knowledge.
+                </p>
+            </div>
+        </section>
+
+        <!-- Real Exercise -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-fire text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real Exercise Breakdown</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-4">The handbook exercise builds:</p>
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="bg-green-500/10 rounded-xl p-4 text-center">
+                        <i class="fas fa-check text-green-400 mb-2"></i>
+                        <p class="text-green-300 text-sm">trailing whitespace detection</p>
+                    </div>
+                    <div class="bg-green-500/10 rounded-xl p-4 text-center">
+                        <i class="fas fa-check text-green-400 mb-2"></i>
+                        <p class="text-green-300 text-sm">merge conflict detection</p>
+                    </div>
+                    <div class="bg-green-500/10 rounded-xl p-4 text-center">
+                        <i class="fas fa-check text-green-400 mb-2"></i>
+                        <p class="text-green-300 text-sm">missing test warnings</p>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-center">This is EXACTLY the type of automation used in real teams.</p>
+            </div>
+        </section>
+
+        <!-- Real VS Code Workflow -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-red-500/20 flex items-center justify-center">
+                        <i class="fas fa-laptop text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real VS Code Workflow</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">Suppose you accidentally commit:</p>
+                <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-red-300 mb-4">
+                    console.log(secretApiKey)
+                </div>
+                <p class="text-gray-400 mb-4">You run:</p>
+                <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-6">
+                    git commit -m "update"
+                </div>
+                
+                <div class="bg-red-500/20 border border-red-500/30 rounded-xl p-5 mb-6">
+                    <p class="text-red-300 font-bold text-center text-lg mb-2">
+                        <i class="fas fa-times-circle mr-2"></i>
+                        ERROR: secret detected
+                    </p>
+                    <p class="text-gray-400 text-center text-sm">Hook immediately blocks</p>
+                </div>
+                
+                <p class="text-gray-400 mb-4 text-center">That single automation can save companies from:</p>
+                <div class="bg-gradient-to-r from-red-500/20 to-pink-500/20 border border-red-500/30 rounded-xl p-4">
+                    <p class="text-red-300 text-center font-medium">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        massive security incidents
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Debugging Hooks -->
+        <section id="debugging" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-bug text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Debugging Hooks</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">The handbook gives debugging tips. SUPER useful.</p>
+                
+                <div class="space-y-4">
+                    <div class="bg-white/5 rounded-xl p-5">
+                        <h3 class="font-semibold text-green-400 mb-3 flex items-center gap-2">
+                            <i class="fas fa-terminal"></i>
+                            Run Hook Manually
+                        </h3>
+                        <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300">
+                            bash .claude/hooks/my-hook.sh
+                        </div>
+                        <p class="text-gray-400 text-sm mt-3">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Very important for testing.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white/5 rounded-xl p-5">
+                        <h3 class="font-semibold text-yellow-400 mb-3 flex items-center gap-2">
+                            <i class="fas fa-bug"></i>
+                            Debug Commands
+                        </h3>
+                        <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-yellow-300 mb-3">
+                            set -x
+                        </div>
+                        <p class="text-gray-400">Shows every shell command executed.</p>
+                        <p class="text-yellow-300 mt-2">
+                            <i class="fas fa-star mr-2"></i>
+                            Amazing for debugging bash scripts.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Biggest Lesson -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-crown text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-yellow-400 font-medium">BIGGEST Lesson</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Of This Module</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-6 text-center">
+                        <i class="fas fa-hand-pointer text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-xl text-gray-300 font-medium">manual discipline</p>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-6 text-center">
+                        <i class="fas fa-robot text-4xl text-green-400 mb-4"></i>
+                        <p class="text-xl text-green-300 font-medium">automatic enforcement</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-xl p-6">
+                    <p class="text-xl text-center text-yellow-300 font-medium">
+                        That's a <strong class="text-2xl">MASSIVE</strong> engineering improvement.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Industry Connection -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                        <i class="fas fa-building text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Industry Connection</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-4">Large engineering teams use hooks for:</p>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <i class="fas fa-shield text-xl text-red-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">security compliance</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <i class="fas fa-code text-xl text-blue-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">formatting enforcement</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <i class="fas fa-check text-xl text-green-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">commit validation</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <i class="fas fa-cloud text-xl text-orange-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">deployment pipelines</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <i class="fas fa-chart-line text-xl text-purple-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">code quality</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 text-center">
+                        <i class="fas fa-rocket text-xl text-yellow-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">release automation</p>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-center">Claude Code hooks bring this same automation into AI-assisted development.</p>
+            </div>
+        </section>
+
+        <!-- How Modules Connect -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-puzzle-piece text-2xl text-cyan-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">How Modules Connect Together</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">Look at what you've learned so far:</p>
+                
+                <div class="overflow-x-auto mb-6">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Module</th>
+                                <th class="px-4 py-3 text-left font-semibold">Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-purple-300 font-medium">CLAUDE.md</td>
+                                <td class="px-4 py-3 text-gray-300">project memory</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-orange-300 font-medium">Agents</td>
+                                <td class="px-4 py-3 text-gray-300">specialized workers</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-green-300 font-medium">Skills</td>
+                                <td class="px-4 py-3 text-gray-300">reusable knowledge</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-blue-300 font-medium">Hooks</td>
+                                <td class="px-4 py-3 text-gray-300">automation/events</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                    <p class="text-center text-white font-medium text-lg mb-4">You're slowly building:</p>
+                    <div class="text-center">
+                        <div class="inline-flex items-center gap-3 px-6 py-4 rounded-xl bg-purple-500/30 border border-purple-500/50">
+                            <i class="fas fa-robot text-3xl text-purple-400"></i>
+                            <p class="text-xl font-bold text-white">An AI Engineering Operating System</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-center mt-4">Not just "chatting with AI."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation -->
+        <nav class="flex flex-col sm:flex-row gap-4 justify-between mt-12">
+            <a href="skills_md.html" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-gray-300">
+                <i class="fas fa-arrow-left"></i>
+                <span>Previous</span>
+            </a>
+            <a href="#" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 transition text-white font-medium">
+                <span>Next</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </nav>
+    </main>
+
+    <!-- Scroll to Top -->
+    <button id="scrollTop" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 transition flex items-center justify-center shadow-lg opacity-0 pointer-events-none" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <script>
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+            
+            const scrollBtn = document.getElementById('scrollTop');
+            if (winScroll > 300) {
+                scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.table-of-contents a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        let fontSize = 16;
+        document.getElementById('fontToggle').addEventListener('click', () => {
+            fontSize = fontSize === 16 ? 18 : fontSize === 18 ? 14 : 16;
+            document.body.style.fontSize = fontSize + 'px';
+        });
+    </script>
+</body>
+</html>

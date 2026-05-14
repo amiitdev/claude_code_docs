@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter: Skills & Automation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        code, pre, .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .accordion-content.active {
+            max-height: 5000px;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease-out;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+        .animate-delay-4 { animation-delay: 0.4s; }
+        .animate-delay-5 { animation-delay: 0.5s; }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 35, 0.9);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        .table-of-contents a {
+            transition: all 0.2s ease;
+        }
+        
+        .table-of-contents a:hover {
+            padding-left: 8px;
+            color: #a78bfa;
+        }
+        
+        .skill-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .skill-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+        }
+        
+        .trigger-badge {
+            transition: all 0.2s ease;
+        }
+        
+        .trigger-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        .compare-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .compare-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+        
+        .compare-card.claude-md::before {
+            background: linear-gradient(to right, #8b5cf6, #d946ef);
+        }
+        
+        .compare-card.skills::before {
+            background: linear-gradient(to right, #10b981, #34d399);
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased">
+    <!-- Floating Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 floating-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition">
+                <i class="fas fa-arrow-left"></i>
+                <span class="text-sm font-medium">Back</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <button id="fontToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition" title="Font Size">
+                    <i class="fas fa-text-height"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-14 left-0 right-0 h-0.5 bg-white/5 z-50">
+        <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-16 px-4 max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm mb-6">
+                <i class="fas fa-book"></i>
+                <span>Reusable Knowledge Modules</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 gradient-border">Skills & Automation</h1>
+            <p class="text-gray-400 text-lg">One of the MOST underrated Claude Code features</p>
+        </header>
+
+        <!-- Table of Contents -->
+        <section class="glass-card rounded-2xl p-6 mb-8 fade-in animate-delay-1">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-list text-purple-400"></i>
+                Table of Contents
+            </h2>
+            <nav class="table-of-contents grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-400">
+                <a href="#skills-vs-agents" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-balance-scale text-blue-400"></i>
+                    <span>Skills vs Agents</span>
+                </a>
+                <a href="#structure" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-file-code text-yellow-400"></i>
+                    <span>Skill Structure</span>
+                </a>
+                <a href="#triggers" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-bolt text-orange-400"></i>
+                    <span>Triggers & Auto-Invoke</span>
+                </a>
+                <a href="#examples" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-briefcase text-green-400"></i>
+                    <span>Professional Examples</span>
+                </a>
+                <a href="#bundling" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-layer-group text-purple-400"></i>
+                    <span>Bundling Skills</span>
+                </a>
+                <a href="#comparison" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-columns text-red-400"></i>
+                    <span>Skills vs CLAUDE.md</span>
+                </a>
+            </nav>
+        </section>
+
+        <!-- Introduction -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-2">
+            <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                <p class="text-xl text-white font-medium mb-4">
+                    This module introduces one of the <strong class="text-purple-400">MOST underrated</strong> Claude Code features:
+                </p>
+                <div class="flex items-center justify-center gap-4">
+                    <div class="w-16 h-16 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                        <i class="fas fa-book text-3xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-white">Skills</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-lightbulb text-xl text-green-400"></i>
+                </div>
+                <div>
+                    <p class="text-gray-300 font-medium">Skills are basically: reusable knowledge modules</p>
+                    <p class="text-gray-400 mt-2">The handbook defines them as <strong class="text-green-300">reusable domain knowledge for Claude</strong>.</p>
+                    <p class="text-gray-400 mt-2">This is <strong class="text-red-400">DIFFERENT</strong> from agents.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills vs Agents -->
+        <section id="skills-vs-agents" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-3">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-balance-scale text-2xl text-blue-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">SUPER Important</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Skills vs Agents</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">Many beginners confuse them. Let's simplify properly.</p>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <!-- Skills -->
+                    <div class="compare-card bg-green-500/10 border border-green-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-green-500/20 px-5 py-3 flex items-center gap-3">
+                            <i class="fas fa-book text-green-400"></i>
+                            <h3 class="font-semibold text-green-300 text-lg">🧠 Skills</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 mb-3">Skills teach Claude:</p>
+                            <p class="text-xl text-white font-medium mb-4">HOW your project works</p>
+                            <p class="text-gray-400 mb-4">Examples:</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-sm">testing conventions</span>
+                                <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-sm">database schema</span>
+                                <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-sm">API standards</span>
+                                <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-sm">security rules</span>
+                                <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-sm">architecture patterns</span>
+                            </div>
+                            <div class="p-3 bg-green-500/20 border border-green-500/30 rounded-lg">
+                                <p class="text-green-300 text-center font-medium">
+                                    <i class="fas fa-database mr-2"></i>
+                                    Skills = knowledge
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Agents -->
+                    <div class="compare-card bg-purple-500/10 border border-purple-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-purple-500/20 px-5 py-3 flex items-center gap-3">
+                            <i class="fas fa-robot text-purple-400"></i>
+                            <h3 class="font-semibold text-purple-300 text-lg">🤖 Agents</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 mb-3">Agents perform:</p>
+                            <p class="text-xl text-white font-medium mb-4">SPECIFIC TASKS</p>
+                            <p class="text-gray-400 mb-4">Examples:</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">code reviewer</span>
+                                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">test writer</span>
+                                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">security auditor</span>
+                            </div>
+                            <div class="p-3 bg-purple-500/20 border border-purple-500/30 rounded-lg">
+                                <p class="text-purple-300 text-center font-medium">
+                                    <i class="fas fa-briefcase mr-2"></i>
+                                    Agents = workers
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analogy -->
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-lightbulb text-yellow-400"></i>
+                        Easy Analogy
+                    </h3>
+                    <p class="text-gray-400 mb-4">Imagine a real engineer.</p>
+                    
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                            <h4 class="text-green-400 font-medium mb-2 flex items-center gap-2">
+                                <i class="fas fa-book"></i>
+                                📚 Skill
+                            </h4>
+                            <p class="text-gray-400 text-sm">Like giving them:</p>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">onboarding documentation</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">company handbook</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">architecture guide</span>
+                            </div>
+                        </div>
+                        <div class="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                            <h4 class="text-purple-400 font-medium mb-2 flex items-center gap-2">
+                                <i class="fas fa-robot"></i>
+                                🤖 Agent
+                            </h4>
+                            <p class="text-gray-400 text-sm">Like assigning them:</p>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">QA role</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">security role</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-gray-300 text-xs">reviewer role</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real Example -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-laptop text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real Example</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-4">Suppose your project uses: Jest, React Testing Library, strict testing conventions.</p>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-red-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-times-circle"></i>
+                            Without Skills
+                        </h3>
+                        <p class="text-red-300 text-center">you repeat instructions constantly</p>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-green-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-check-circle"></i>
+                            With Skill
+                        </h3>
+                        <p class="text-center font-mono text-green-300">testing-standards.md</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white/5 rounded-xl p-5">
+                    <p class="text-gray-400 mb-4">Claude automatically knows:</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">naming style</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">coverage requirements</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">mocking approach</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">test organization</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+                    <p class="text-purple-300 text-center font-medium">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        VERY powerful.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Where Skills Live -->
+        <section id="structure" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-folder text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Where Skills Live</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">The handbook explains skills are stored here: <code class="bg-white/10 px-2 py-1 rounded">.claude/skills/</code></p>
+                
+                <div class="bg-black/50 rounded-xl p-5 mb-6">
+                    <pre class="text-green-400 font-mono text-sm"><span class="text-blue-400">my-project/</span>
+└── <span class="text-blue-400">.claude/</span>
+    └── <span class="text-blue-400">skills/</span>
+        └── <span class="text-yellow-400">testing-standards.md</span></pre>
+                </div>
+                
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-cog text-blue-400"></i>
+                        Basic Skill Structure
+                    </h3>
+                    <p class="text-gray-400 mb-4">Skills use markdown + metadata.</p>
+                    
+                    <!-- Testing Standards Example -->
+                    <div class="bg-gradient-to-r from-green-500/20 to-blue-500/20 border border-green-500/30 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fas fa-flask text-2xl text-green-400"></i>
+                            <h4 class="text-lg font-semibold text-green-400">Real Testing Skill Example</h4>
+                        </div>
+                        <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                            <pre class="text-green-300"><span class="text-gray-500">---</span>
+<span class="text-purple-400">name</span>: testing-standards
+<span class="text-purple-400">triggers</span>: [test, jest, coverage]
+<span class="text-purple-400">auto_invoke</span>: false
+<span class="text-purple-400">version</span>: 1.0.0
+<span class="text-gray-500">---</span>
+
+<span class="text-purple-400"># Testing Standards</span>
+
+<span class="text-purple-400">## Rules</span>
+- Use Arrange-Act-Assert
+- Mock external APIs
+- Minimum 80% coverage</pre>
+                        </div>
+                        <div class="mt-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                            <p class="text-blue-300 text-sm font-medium">
+                                <i class="fas fa-brain mr-2"></i>
+                                Now Claude learns: your testing philosophy
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Triggers -->
+        <section id="triggers" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-bolt text-2xl text-orange-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">VERY Important</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Triggers & Auto-Invoke</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <!-- Triggers -->
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold text-orange-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-bolt"></i>
+                        Triggers
+                    </h3>
+                    <p class="text-gray-400 mb-4">The handbook explains triggers automatically activate skills.</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-orange-300 mb-4">
+                        triggers: [test, jest, mock]
+                    </div>
+                    <p class="text-gray-400 mb-3">Now if you say:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-4">
+                        Write tests for auth.js
+                    </div>
+                    <p class="text-gray-400 mb-3">Claude automatically loads:</p>
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/20 border border-green-500/30 text-green-300">
+                        <i class="fas fa-flask"></i>
+                        testing skill
+                    </div>
+                    <p class="text-gray-400 text-sm mt-3">WITHOUT manually requesting it.</p>
+                    <p class="text-green-300 mt-2 font-medium">
+                        <i class="fas fa-star mr-2"></i>
+                        That's awesome.
+                    </p>
+                </div>
+                
+                <!-- Auto Invoke -->
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold text-purple-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-sync"></i>
+                        Auto Invoke
+                    </h3>
+                    <p class="text-gray-400 mb-4">The handbook explains:</p>
+                    <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 font-mono text-sm mb-4">
+                        <span class="text-purple-400">auto_invoke</span>: <span class="text-green-400">true</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">means: skill loads automatically every session</p>
+                    <p class="text-yellow-400 font-medium">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        Use carefully.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h4 class="font-semibold text-green-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-check-circle"></i>
+                            Good Auto-Invoke Examples
+                        </h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-green-300 text-sm">
+                                <i class="fas fa-check"></i>
+                                <span>Critical project-wide rules</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300 text-sm">
+                                <i class="fas fa-check"></i>
+                                <span>security compliance</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300 text-sm">
+                                <i class="fas fa-check"></i>
+                                <span>architecture constraints</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300 text-sm">
+                                <i class="fas fa-check"></i>
+                                <span>database conventions</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h4 class="font-semibold text-red-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-times-circle"></i>
+                            Bad Auto-Invoke Examples
+                        </h4>
+                        <p class="text-gray-400 text-sm mb-3">Huge optional documentation.</p>
+                        <p class="text-red-300 text-sm">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Too much auto-loaded context wastes tokens.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Keywords -->
+                <div class="bg-white/5 rounded-xl p-5 mt-6">
+                    <h3 class="font-semibold text-blue-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-tags"></i>
+                        Keywords
+                    </h3>
+                    <p class="text-gray-400 mb-4">Keywords improve discoverability.</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm mb-4">
+                        <span class="text-purple-400">keywords</span>: [jest, testing, assertions]
+                    </div>
+                    <p class="text-gray-400 text-sm">This helps Claude locate relevant skill faster.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Professional Examples -->
+        <section id="examples" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-briefcase text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Professional Skill Examples</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="grid md:grid-cols-3 gap-6 mb-6">
+                    <!-- Testing Standards -->
+                    <div class="skill-card bg-blue-500/10 border border-blue-500/30 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fas fa-flask text-2xl text-blue-400"></i>
+                            <h4 class="font-semibold text-blue-300">🧪 Testing Standards</h4>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Teaches:</p>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center gap-2 text-gray-300">
+                                <i class="fas fa-check text-blue-400 text-xs"></i>
+                                <span>coverage targets</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-300">
+                                <i class="fas fa-check text-blue-400 text-xs"></i>
+                                <span>mock strategy</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-300">
+                                <i class="fas fa-check text-blue-400 text-xs"></i>
+                                <span>naming conventions</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-300">
+                                <i class="fas fa-check text-blue-400 text-xs"></i>
+                                <span>AAA structure</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-500 text-xs mt-4">Useful because testing consistency matters a LOT in teams.</p>
+                    </div>
+                    
+                    <!-- Security -->
+                    <div class="skill-card bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fas fa-shield-halved text-2xl text-red-400"></i>
+                            <h4 class="font-semibold text-red-300">🛡️ Security Skill</h4>
+                        </div>
+                        <div class="bg-black/50 rounded-lg p-3 font-mono text-xs text-red-300 mb-4">
+                            <p class="mb-1"># PCI Rules</p>
+                            <p class="mb-1">- Never log card numbers</p>
+                            <p class="mb-1">- Encrypt sensitive data</p>
+                            <p>- Use tokenization</p>
+                        </div>
+                        <p class="text-gray-400 text-sm">Claude understands compliance constraints.</p>
+                        <p class="text-gray-500 text-xs mt-2">VERY important for enterprise software.</p>
+                    </div>
+                    
+                    <!-- Documentation -->
+                    <div class="skill-card bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fas fa-book text-2xl text-yellow-400"></i>
+                            <h4 class="font-semibold text-yellow-300">📚 Documentation Skill</h4>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Teaches:</p>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center gap-2 text-gray-300">
+                                <i class="fas fa-check text-yellow-400 text-xs"></i>
+                                <span>README style</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-300">
+                                <i class="fas fa-check text-yellow-400 text-xs"></i>
+                                <span>API docs format</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-300">
+                                <i class="fas fa-check text-yellow-400 text-xs"></i>
+                                <span>tutorial structure</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-300">
+                                <i class="fas fa-check text-yellow-400 text-xs"></i>
+                                <span>examples</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-500 text-xs mt-4">Consistent docs across team.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bundling Skills -->
+        <section id="bundling" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                        <i class="fas fa-layer-group text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Bundling Skills</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">The handbook explains projects can have MANY skills together.</p>
+                <p class="text-gray-400 mb-6">Example structure:</p>
+                
+                <div class="bg-black/50 rounded-xl p-5 mb-6">
+                    <pre class="text-green-400 font-mono text-sm"><span class="text-blue-400">.claude/skills/</span>
+├── <span class="text-yellow-400">testing-standards.md</span>
+├── <span class="text-yellow-400">api-design.md</span>
+├── <span class="text-yellow-400">security-checklist.md</span>
+└── <span class="text-yellow-400">database-patterns.md</span></pre>
+                </div>
+                
+                <div class="p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg mb-6">
+                    <p class="text-purple-300 text-center font-medium">
+                        <i class="fas fa-database mr-2"></i>
+                        Now Claude has: shared engineering knowledge base
+                    </p>
+                </div>
+                
+                <p class="text-gray-400 text-center">
+                    <i class="fas fa-star mr-2 text-yellow-400"></i>
+                    This is SUPER powerful for teams.
+                </p>
+            </div>
+        </section>
+
+        <!-- Real Team Workflow -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center">
+                        <i class="fas fa-users text-2xl text-cyan-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real Team Workflow</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-6">Imagine onboarding new engineer.</p>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h4 class="font-semibold text-red-400 mb-4">Normally:</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-arrow-right text-xs"></i>
+                                <span>explain architecture manually</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-arrow-right text-xs"></i>
+                                <span>explain patterns manually</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-arrow-right text-xs"></i>
+                                <span>explain standards manually</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h4 class="font-semibold text-green-400 mb-4">With Skills:</h4>
+                        <div class="p-4 bg-black/50 rounded-lg text-center">
+                            <p class="text-green-300 font-medium">AI instantly understands everything</p>
+                        </div>
+                        <p class="text-gray-400 text-sm mt-3">Huge productivity gain.</p>
+                    </div>
+                </div>
+                
+                <!-- Real VS Code Example -->
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-laptop text-green-400"></i>
+                        Real VS Code Example
+                    </h3>
+                    <p class="text-gray-400 mb-3">Suppose you ask:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-purple-300 mb-4">
+                        Add low-stock inventory query.
+                    </div>
+                    <p class="text-gray-400 mb-3">Claude sees:</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="trigger-badge px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm font-medium">inventory</span>
+                        <span class="trigger-badge px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm font-medium">product</span>
+                    </div>
+                    <p class="text-gray-400 mb-3">Then automatically loads:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-4">
+                        product-data-model.md from skills
+                    </div>
+                    <p class="text-gray-400 mb-3">Now Claude understands:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-sm">schema</span>
+                        <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-sm">SQL patterns</span>
+                        <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-sm">inventory rules</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-3">WITHOUT extra explanation.</p>
+                    <div class="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                        <p class="text-green-300 text-sm text-center font-medium">
+                            <i class="fas fa-bolt mr-2"></i>
+                            That's the power of skills.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills vs CLAUDE.md -->
+        <section id="comparison" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-columns text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">SUPER IMPORTANT</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Difference Between Skills and CLAUDE.md</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="compare-card bg-purple-500/10 border border-purple-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-purple-500/20 px-5 py-3 flex items-center gap-3">
+                            <i class="fas fa-file-alt text-purple-400"></i>
+                            <h3 class="font-semibold text-purple-300">📄 CLAUDE.md</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 mb-3">Good for:</p>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2 text-purple-300 text-sm">
+                                    <i class="fas fa-check text-xs"></i>
+                                    <span>project rules</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-purple-300 text-sm">
+                                    <i class="fas fa-check text-xs"></i>
+                                    <span>workflow</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-purple-300 text-sm">
+                                    <i class="fas fa-check text-xs"></i>
+                                    <span>preferences</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-purple-300 text-sm">
+                                    <i class="fas fa-check text-xs"></i>
+                                    <span>current context</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="compare-card skills bg-green-500/10 border border-green-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-green-500/20 px-5 py-3 flex items-center gap-3">
+                            <i class="fas fa-book text-green-400"></i>
+                            <h3 class="font-semibold text-green-300">📚 Skills</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 mb-3">Good for:</p>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check text-xs"></i>
+                                    <span>reusable knowledge</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check text-xs"></i>
+                                    <span>domain expertise</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check text-xs"></i>
+                                    <span>detailed standards</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check text-xs"></i>
+                                    <span>repeatable patterns</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Simple Mental Model -->
+                <div class="bg-gradient-to-r from-purple-500/20 to-green-500/20 border border-purple-500/30 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold text-purple-300 mb-4 text-center">Simple Mental Model</h3>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div class="p-4 rounded-lg bg-white/5">
+                            <i class="fas fa-file-alt text-2xl text-purple-400 mb-2"></i>
+                            <p class="text-purple-300 font-medium">CLAUDE.md</p>
+                            <p class="text-gray-400 text-sm">project identity</p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-white/5">
+                            <i class="fas fa-book text-2xl text-green-400 mb-2"></i>
+                            <p class="text-green-300 font-medium">Skills</p>
+                            <p class="text-gray-400 text-sm">reusable knowledge</p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-white/5">
+                            <i class="fas fa-robot text-2xl text-orange-400 mb-2"></i>
+                            <p class="text-orange-300 font-medium">Agents</p>
+                            <p class="text-gray-400 text-sm">specialized workers</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-center text-sm mt-4">That's the architecture.</p>
+                </div>
+                
+                <!-- Enterprise Example -->
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold text-yellow-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-building"></i>
+                        Real Enterprise Example
+                    </h3>
+                    <p class="text-gray-400 mb-4">Imagine banking software. Possible skills:</p>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
+                        <div class="bg-red-500/10 rounded-lg p-2 text-center">
+                            <p class="text-red-300 text-sm font-mono">pci-compliance.md</p>
+                        </div>
+                        <div class="bg-blue-500/10 rounded-lg p-2 text-center">
+                            <p class="text-blue-300 text-sm font-mono">database-patterns.md</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-lg p-2 text-center">
+                            <p class="text-green-300 text-sm font-mono">audit-logging.md</p>
+                        </div>
+                        <div class="bg-orange-500/10 rounded-lg p-2 text-center">
+                            <p class="text-orange-300 text-sm font-mono">security-checklist.md</p>
+                        </div>
+                        <div class="bg-purple-500/10 rounded-lg p-2 text-center">
+                            <p class="text-purple-300 text-sm font-mono">api-standards.md</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-4">Now every AI interaction becomes:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">domain-aware</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">policy-aware</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-sm">architecture-aware</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-3">Very advanced workflow.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Best Practices -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Important Best Practice</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5 mb-6">
+                    <p class="text-red-400 font-medium mb-4 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        The handbook warns:
+                    </p>
+                    <p class="text-xl text-white font-medium mb-4">❌ don't create giant mega-skills</p>
+                    <p class="text-gray-400 mb-4">Instead: split domains cleanly</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5 text-center">
+                        <h4 class="text-green-400 font-medium mb-4">Good:</h4>
+                        <div class="space-y-2">
+                            <div class="bg-green-500/10 rounded-lg p-2">
+                                <span class="text-green-300">security.md</span>
+                            </div>
+                            <div class="bg-green-500/10 rounded-lg p-2">
+                                <span class="text-green-300">testing.md</span>
+                            </div>
+                            <div class="bg-green-500/10 rounded-lg p-2">
+                                <span class="text-green-300">database.md</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5 text-center">
+                        <h4 class="text-red-400 font-medium mb-4">Bad:</h4>
+                        <div class="bg-red-500/10 rounded-lg p-3">
+                            <p class="text-red-300 font-mono">everything-in-one-2000-line-skill.md</p>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-4">Becomes messy and token-heavy.</p>
+                    </div>
+                </div>
+                
+                <!-- Skill Lifecycle -->
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold text-purple-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-sync"></i>
+                        Skill Lifecycle
+                    </h3>
+                    <p class="text-gray-400 mb-4">The handbook explains skills evolve.</p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <div class="px-4 py-2 rounded-lg bg-purple-500/20 text-purple-300 flex items-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Create</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <div class="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-300 flex items-center gap-2">
+                            <i class="fas fa-flask"></i>
+                            <span>Test</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <div class="px-4 py-2 rounded-lg bg-green-500/20 text-green-300 flex items-center gap-2">
+                            <i class="fas fa-refresh"></i>
+                            <span>Refine</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <div class="px-4 py-2 rounded-lg bg-yellow-500/20 text-yellow-300 flex items-center gap-2">
+                            <i class="fas fa-share-alt"></i>
+                            <span>Share</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-500"></i>
+                        <div class="px-4 py-2 rounded-lg bg-orange-500/20 text-orange-300 flex items-center gap-2">
+                            <i class="fas fa-wrench"></i>
+                            <span>Maintain</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm text-center mt-4">Exactly like real software systems.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practical Setup -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center">
+                        <i class="fas fa-cog text-2xl text-cyan-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Practical Setup For You</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-6">Eventually your projects may look like:</p>
+                
+                <div class="bg-black/50 rounded-xl p-5 mb-6">
+                    <pre class="text-green-400 font-mono text-sm"><span class="text-blue-400">my-project/</span>
+├── <span class="text-purple-400">CLAUDE.md</span>
+└── <span class="text-blue-400">.claude/</span>
+    ├── <span class="text-orange-400">agents/</span>
+    └── <span class="text-orange-400">skills/</span>
+        ├── <span class="text-yellow-400">testing.md</span>
+        ├── <span class="text-yellow-400">api.md</span>
+        ├── <span class="text-yellow-400">database.md</span>
+        └── <span class="text-yellow-400">security.md</span></pre>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-5">
+                    <p class="text-center text-white font-medium">
+                        This becomes: <strong class="text-purple-400">your AI engineering operating system</strong>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Biggest Lesson -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-crown text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-yellow-400 font-medium">Biggest Lesson</span>
+                        <h2 class="text-xl md:text-2xl font-bold">From This Module</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-6 text-center">
+                        <i class="fas fa-robot text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-xl text-gray-300 font-medium">generic AI assistant</p>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-6 text-center">
+                        <i class="fas fa-brain text-4xl text-green-400 mb-4"></i>
+                        <p class="text-xl text-green-300 font-medium">domain-aware engineering partner</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-xl p-6">
+                    <p class="text-xl text-center text-yellow-300 font-medium">
+                        That's a <strong class="text-2xl">MASSIVE</strong> shift.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation -->
+        <nav class="flex flex-col sm:flex-row gap-4 justify-between mt-12">
+            <a href="agents.html" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-gray-300">
+                <i class="fas fa-arrow-left"></i>
+                <span>Previous</span>
+            </a>
+            <a href="#" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 transition text-white font-medium">
+                <span>Next</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </nav>
+    </main>
+
+    <!-- Scroll to Top -->
+    <button id="scrollTop" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 transition flex items-center justify-center shadow-lg opacity-0 pointer-events-none" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <script>
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+            
+            const scrollBtn = document.getElementById('scrollTop');
+            if (winScroll > 300) {
+                scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.table-of-contents a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        let fontSize = 16;
+        document.getElementById('fontToggle').addEventListener('click', () => {
+            fontSize = fontSize === 16 ? 18 : fontSize === 18 ? 14 : 16;
+            document.body.style.fontSize = fontSize + 'px';
+        });
+    </script>
+</body>
+</html>

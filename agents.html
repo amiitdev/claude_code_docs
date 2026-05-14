@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter: Agents & Specialization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        code, pre, .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .accordion-content.active {
+            max-height: 5000px;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease-out;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+        .animate-delay-4 { animation-delay: 0.4s; }
+        .animate-delay-5 { animation-delay: 0.5s; }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 35, 0.9);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        .table-of-contents a {
+            transition: all 0.2s ease;
+        }
+        
+        .table-of-contents a:hover {
+            padding-left: 8px;
+            color: #a78bfa;
+        }
+        
+        .agent-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .agent-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+        }
+        
+        .capability-badge {
+            transition: all 0.2s ease;
+        }
+        
+        .capability-badge:hover {
+            transform: scale(1.05);
+        }
+        
+        .workflow-step {
+            position: relative;
+        }
+        
+        .workflow-step::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 100%;
+            width: 2px;
+            height: 30px;
+            background: linear-gradient(to bottom, rgba(139, 92, 246, 0.5), transparent);
+        }
+        
+        .workflow-step:last-child::before {
+            display: none;
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased">
+    <!-- Floating Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 floating-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition">
+                <i class="fas fa-arrow-left"></i>
+                <span class="text-sm font-medium">Back</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <button id="fontToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition" title="Font Size">
+                    <i class="fas fa-text-height"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-14 left-0 right-0 h-0.5 bg-white/5 z-50">
+        <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-16 px-4 max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm mb-6">
+                <i class="fas fa-robot"></i>
+                <span>Specialized AI Workers</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 gradient-border">Agents & Specialization</h1>
+            <p class="text-gray-400 text-lg">Where Claude Code becomes REALLY interesting</p>
+        </header>
+
+        <!-- Table of Contents -->
+        <section class="glass-card rounded-2xl p-6 mb-8 fade-in animate-delay-1">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-list text-purple-400"></i>
+                Table of Contents
+            </h2>
+            <nav class="table-of-contents grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-400">
+                <a href="#core-idea" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-brain text-blue-400"></i>
+                    <span>The Core Idea</span>
+                </a>
+                <a href="#comparison" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-balance-scale text-green-400"></i>
+                    <span>Normal Claude vs Agent</span>
+                </a>
+                <a href="#structure" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-file-code text-yellow-400"></i>
+                    <span>Agent Files & Structure</span>
+                </a>
+                <a href="#restrictions" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-shield-halved text-red-400"></i>
+                    <span>Capability Restrictions</span>
+                </a>
+                <a href="#design" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-pencil-ruler text-orange-400"></i>
+                    <span>Agent Design Philosophy</span>
+                </a>
+                <a href="#workflow" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-route text-purple-400"></i>
+                    <span>Real Workflow Examples</span>
+                </a>
+            </nav>
+        </section>
+
+        <!-- Introduction -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-2">
+            <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                <p class="text-xl text-white font-medium mb-4">
+                    Now Claude Code becomes <strong class="text-purple-400">REALLY interesting</strong>.
+                </p>
+                <p class="text-gray-400 mb-4">Because this module introduces:</p>
+                <div class="flex items-center justify-center gap-4">
+                    <div class="w-16 h-16 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                        <i class="fas fa-brain text-3xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-white">Specialized AI Agents</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <p class="text-gray-400 mb-4">Instead of using one generic AI for everything… you create focused AI workers.</p>
+                <p class="text-gray-400">
+                    The handbook defines agents as: <strong class="text-purple-300">specialized versions of Claude Code for specific tasks</strong>.
+                </p>
+            </div>
+        </section>
+
+        <!-- Core Idea -->
+        <section id="core-idea" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-3">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-brain text-2xl text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">The Core Idea</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">Think of normal Claude like:</p>
+                <div class="bg-white/5 rounded-xl p-6 mb-6 text-center">
+                    <i class="fas fa-user text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-xl text-gray-300 font-medium">general software engineer</p>
+                </div>
+                
+                <p class="text-gray-400 mb-6 text-center">But agents are like:</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-4 text-center">
+                        <i class="fas fa-code text-2xl text-green-400 mb-2"></i>
+                        <p class="text-green-300 font-medium">code-reviewer</p>
+                        <p class="text-gray-400 text-sm">Senior reviewer</p>
+                    </div>
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-center">
+                        <i class="fas fa-shield-halved text-2xl text-red-400 mb-2"></i>
+                        <p class="text-red-300 font-medium">security-auditor</p>
+                        <p class="text-gray-400 text-sm">Security engineer</p>
+                    </div>
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4 text-center">
+                        <i class="fas fa-flask text-2xl text-blue-400 mb-2"></i>
+                        <p class="text-blue-300 font-medium">test-writer</p>
+                        <p class="text-gray-400 text-sm">QA engineer</p>
+                    </div>
+                    <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-center">
+                        <i class="fas fa-book text-2xl text-yellow-400 mb-2"></i>
+                        <p class="text-yellow-300 font-medium">doc-writer</p>
+                        <p class="text-gray-400 text-sm">Technical writer</p>
+                    </div>
+                </div>
+                
+                <div class="bg-purple-500/10 border border-purple-500/30 rounded-xl p-5">
+                    <p class="text-purple-300 text-center font-medium">
+                        <i class="fas fa-lightbulb mr-2"></i>
+                        This is VERY similar to real engineering teams.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Normal Claude vs Agent -->
+        <section id="comparison" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-cyan-500/20 flex items-center justify-center">
+                        <i class="fas fa-balance-scale text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Normal Claude vs Agent</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <!-- Normal Claude -->
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-blue-500/20 px-5 py-3 flex items-center gap-3">
+                            <i class="fas fa-user text-blue-400"></i>
+                            <h3 class="font-semibold text-blue-300">Normal Claude</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 mb-3">Good for:</p>
+                            <div class="space-y-2 mb-4">
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>learning</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>exploration</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>brainstorming</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>debugging</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>mixed tasks</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-3">Example:</p>
+                            <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-blue-300">
+                                Help me understand why my React state updates slowly.
+                            </div>
+                            <p class="text-gray-500 text-sm mt-3">Conversational and broad.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Agent -->
+                    <div class="bg-purple-500/10 border border-purple-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-purple-500/20 px-5 py-3 flex items-center gap-3">
+                            <i class="fas fa-robot text-purple-400"></i>
+                            <h3 class="font-semibold text-purple-300">Agents</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 mb-3">Good for:</p>
+                            <div class="space-y-2 mb-4">
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>repetitive workflows</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>focused responsibilities</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>standardized tasks</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-green-300 text-sm">
+                                    <i class="fas fa-check"></i>
+                                    <span>safety restrictions</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-3">Example:</p>
+                            <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-purple-300">
+                                /agent code-reviewer Review src/auth.js for security issues
+                            </div>
+                            <p class="text-purple-300 text-sm mt-3">
+                                <i class="fas fa-arrow-right mr-2"></i>
+                                reviewer mindset, rules, tools
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-building text-orange-400"></i>
+                        Real Engineering Analogy
+                    </h3>
+                    <p class="text-gray-400 mb-3">Imagine a real company. You DON'T ask:</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-full bg-white/5 text-gray-300 text-sm">frontend developer</span>
+                        <span class="px-3 py-1 rounded-full bg-white/5 text-gray-300 text-sm">DevOps engineer</span>
+                        <span class="px-3 py-1 rounded-full bg-white/5 text-gray-300 text-sm">security auditor</span>
+                    </div>
+                    <p class="text-gray-400">to all do the same thing. Each role specializes. Agents work similarly.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agent Files -->
+        <section id="structure" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-file-code text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Agent Files & Structure</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-folder text-yellow-400"></i>
+                        Agent Files Location
+                    </h3>
+                    <p class="text-gray-400 mb-3">The handbook explains agents live here: <code class="bg-white/10 px-2 py-1 rounded">.claude/agents/</code></p>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-400"><span class="text-blue-400">my-project/</span>
+└── <span class="text-blue-400">.claude/</span>
+    └── <span class="text-blue-400">agents/</span>
+        └── <span class="text-yellow-400">code-reviewer.md</span></pre>
+                    </div>
+                </div>
+                
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-cog text-blue-400"></i>
+                        Agent Structure
+                    </h3>
+                    <p class="text-gray-400 mb-3">This is basically:</p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-4 py-2 rounded-full bg-purple-500/20 text-purple-300">configuration</span>
+                        <span class="px-4 py-2 rounded-full bg-blue-500/20 text-blue-300">instructions</span>
+                        <span class="px-4 py-2 rounded-full bg-green-500/20 text-green-300">permissions</span>
+                        <span class="px-4 py-2 rounded-full bg-orange-500/20 text-orange-300">behavior</span>
+                    </div>
+                </div>
+                
+                <!-- Security Auditor Example -->
+                <div class="bg-gradient-to-r from-red-500/20 to-purple-500/20 border border-red-500/30 rounded-xl p-5">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i class="fas fa-shield-halved text-2xl text-red-400"></i>
+                        <h3 class="text-lg font-semibold text-red-400">Real Example: Security Auditor Agent</h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">File: <code class="bg-white/10 px-2 py-1 rounded">.claude/agents/security-auditor.md</code></p>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm">
+                        <pre class="text-green-300"><span class="text-gray-500">---</span>
+<span class="text-purple-400">name</span>: security-auditor
+<span class="text-purple-400">description</span>: Reviews code for security vulnerabilities
+<span class="text-purple-400">requires_approval</span>: true
+<span class="text-gray-500">---</span>
+
+<span class="text-purple-400"># Security Auditor</span>
+
+<span class="text-purple-400">## Purpose</span>
+Find:
+- SQL injection
+- XSS
+- auth issues
+- insecure APIs
+
+<span class="text-purple-400">## Rules</span>
+- Prioritize OWASP Top 10
+- Flag secrets immediately
+- Review dependency risks</pre>
+                    </div>
+                    <div class="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                        <p class="text-green-300 text-sm font-medium">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            Now this agent behaves like: focused security engineer
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Calling an Agent -->
+                <div class="bg-white/5 rounded-xl p-5 mt-6">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-terminal text-green-400"></i>
+                        Calling An Agent
+                    </h3>
+                    <p class="text-gray-400 mb-3">Inside terminal:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-4">
+                        /agent security-auditor
+                    </div>
+                    <p class="text-gray-400 mb-3">Then:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-purple-300 mb-4">
+                        Review src/api/payment.js
+                    </div>
+                    <p class="text-gray-400 mb-3">Claude now uses:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 rounded-full bg-red-500/20 text-red-300 text-sm">security mindset</span>
+                        <span class="px-3 py-1 rounded-full bg-red-500/20 text-red-300 text-sm">security instructions</span>
+                        <span class="px-3 py-1 rounded-full bg-red-500/20 text-red-300 text-sm">security priorities</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mt-3">instead of generic coding behavior.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Agents Are Powerful -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-fire text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Why Agents Are Powerful</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-red-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-times-circle"></i>
+                            Without agents:
+                        </h3>
+                        <p class="text-gray-400 mb-4">Claude must constantly switch mental context:</p>
+                        <div class="space-y-2">
+                            <div class="bg-red-500/10 rounded-lg p-2 text-center text-red-300 text-sm">
+                                "Now debug..."
+                            </div>
+                            <div class="bg-red-500/10 rounded-lg p-2 text-center text-red-300 text-sm">
+                                "Now review..."
+                            </div>
+                            <div class="bg-red-500/10 rounded-lg p-2 text-center text-red-300 text-sm">
+                                "Now optimize..."
+                            </div>
+                            <div class="bg-red-500/10 rounded-lg p-2 text-center text-red-300 text-sm">
+                                "Now document..."
+                            </div>
+                        </div>
+                        <p class="text-red-400 mt-4 text-sm font-medium">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Context becomes noisy.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-green-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-check-circle"></i>
+                            With agents:
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>Focused specialized behavior</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>Cleaner outputs</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>Better consistency</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real Workflow Example -->
+        <section id="workflow" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center">
+                        <i class="fas fa-route text-2xl text-cyan-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real Workflow Example</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">Imagine you build new feature.</p>
+                
+                <div class="space-y-4">
+                    <!-- Step 1 -->
+                    <div class="workflow-step">
+                        <div class="flex items-start gap-4 bg-white/5 rounded-xl p-5">
+                            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-blue-400 font-bold">1</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <i class="fas fa-flask text-blue-400"></i>
+                                    <h4 class="font-semibold text-blue-300">Generate Tests</h4>
+                                </div>
+                                <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-3">
+                                    /agent test-writer Write tests for src/utils/validators.js
+                                </div>
+                                <p class="text-gray-400 text-sm">
+                                    <i class="fas fa-crosshairs mr-2"></i>
+                                    Agent focuses ONLY on testing.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2 -->
+                    <div class="workflow-step">
+                        <div class="flex items-start gap-4 bg-white/5 rounded-xl p-5">
+                            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-purple-400 font-bold">2</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <i class="fas fa-code text-purple-400"></i>
+                                    <h4 class="font-semibold text-purple-300">Review Code</h4>
+                                </div>
+                                <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-3">
+                                    /agent code-reviewer Review validators.js for quality issues
+                                </div>
+                                <p class="text-gray-400 text-sm">
+                                    <i class="fas fa-crosshairs mr-2"></i>
+                                    Now Claude changes mindset completely.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3 -->
+                    <div class="workflow-step">
+                        <div class="flex items-start gap-4 bg-white/5 rounded-xl p-5">
+                            <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-red-400 font-bold">3</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <i class="fas fa-shield-halved text-red-400"></i>
+                                    <h4 class="font-semibold text-red-300">Security Audit</h4>
+                                </div>
+                                <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-3">
+                                    /agent security-auditor Check validators.js for vulnerabilities
+                                </div>
+                                <p class="text-gray-400 text-sm">
+                                    <i class="fas fa-crosshairs mr-2"></i>
+                                    Now another specialized perspective.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
+                    <p class="text-green-300 text-center font-medium">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        This is VERY close to real software teams.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Capability Restrictions -->
+        <section id="restrictions" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-shield-halved text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">SUPER Important</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Capability Restrictions</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-4">This is where agents become SAFE. The handbook explains sandboxing/restricted permissions.</p>
+                
+                <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold text-red-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Why Restrictions Matter
+                    </h3>
+                    <p class="text-gray-400 mb-4">Imagine AI accidentally:</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="flex items-center gap-2 text-red-300">
+                            <i class="fas fa-times"></i>
+                            <span>pushes broken code</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-red-300">
+                            <i class="fas fa-times"></i>
+                            <span>deletes files</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-red-300">
+                            <i class="fas fa-times"></i>
+                            <span>commits secrets</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-red-300">
+                            <i class="fas fa-times"></i>
+                            <span>modifies production</span>
+                        </div>
+                    </div>
+                    <p class="text-red-400 mt-4 font-medium">
+                        <i class="fas fa-warning mr-2"></i>
+                        Dangerous.
+                    </p>
+                </div>
+                
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold mb-4">Example Restrictions</h3>
+                    <div class="bg-black/50 rounded-lg p-4 font-mono text-sm mb-4">
+                        <pre class="text-green-300"><span class="text-purple-400">capabilities</span>:
+  - read_files
+  - run_tests
+  - check_syntax
+  - <span class="text-red-400">NO: push</span>
+  - <span class="text-red-400">NO: commit</span></pre>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">can inspect code</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">can test</p>
+                        </div>
+                        <div class="bg-red-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-times text-red-400 mb-2"></i>
+                            <p class="text-red-300 text-sm">cannot push to git</p>
+                        </div>
+                        <div class="bg-red-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-times text-red-400 mb-2"></i>
+                            <p class="text-red-300 text-sm">cannot commit</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mt-4 text-center text-sm">
+                        <i class="fas fa-lightbulb mr-2"></i>
+                        VERY smart safety design.
+                    </p>
+                </div>
+                
+                <!-- Agent Types -->
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fas fa-eye text-blue-400"></i>
+                            <h4 class="font-semibold text-blue-300">Read-Only Agent</h4>
+                        </div>
+                        <div class="bg-black/50 rounded-lg p-2 font-mono text-xs text-blue-300 mb-3">
+                            capabilities: read_files, run_tests
+                        </div>
+                        <p class="text-gray-400 text-sm">Analyzes only, cannot modify code. Perfect for auditing/security review.</p>
+                    </div>
+                    
+                    <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fas fa-edit text-yellow-400"></i>
+                            <h4 class="font-semibold text-yellow-300">Refactoring Agent</h4>
+                        </div>
+                        <div class="bg-black/50 rounded-lg p-2 font-mono text-xs text-yellow-300 mb-3">
+                            capabilities: read_files, write_files, run_tests, NO: push
+                        </div>
+                        <p class="text-gray-400 text-sm">Can refactor safely but YOU still review before git push.</p>
+                    </div>
+                    
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fas fa-crown text-red-400"></i>
+                            <h4 class="font-semibold text-red-300">Full-Power Agent</h4>
+                        </div>
+                        <div class="bg-black/50 rounded-lg p-2 font-mono text-xs text-red-300 mb-3">
+                            capabilities: all
+                        </div>
+                        <p class="text-gray-400 text-sm">Can do everything. Dangerous if misused. Usually advanced users only.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agent Design Philosophy -->
+        <section id="design" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                        <i class="fas fa-pencil-ruler text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Agent Design Philosophy</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-green-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-check-circle"></i>
+                            GOOD AGENTS
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>narrow purpose</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>clear rules</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>focused responsibilities</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-red-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-times-circle"></i>
+                            BAD AGENTS
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times"></i>
+                                <span>vague</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times"></i>
+                                <span>overly broad</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-red-300">
+                                <i class="fas fa-times"></i>
+                                <span>overlapping responsibilities</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-center">
+                    <p class="text-red-300">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        Example bad idea: <strong>super-everything-agent</strong>
+                    </p>
+                    <p class="text-gray-400 text-sm mt-2">That defeats specialization.</p>
+                </div>
+                
+                <!-- Professional Examples -->
+                <div class="mt-6">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-briefcase text-blue-400"></i>
+                        Real Professional Examples
+                    </h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="agent-card bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                            <i class="fas fa-shield-halved text-2xl text-red-400 mb-3"></i>
+                            <h4 class="font-semibold text-red-300 mb-2">Security Auditor</h4>
+                            <p class="text-gray-400 text-sm">Focus: OWASP vulnerabilities, dependency scanning</p>
+                        </div>
+                        <div class="agent-card bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+                            <i class="fas fa-flask text-2xl text-blue-400 mb-3"></i>
+                            <h4 class="font-semibold text-blue-300 mb-2">Test Writer</h4>
+                            <p class="text-gray-400 text-sm">Focus: edge cases, coverage, assertions</p>
+                        </div>
+                        <div class="agent-card bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
+                            <i class="fas fa-book text-2xl text-yellow-400 mb-3"></i>
+                            <h4 class="font-semibold text-yellow-300 mb-2">Doc Writer</h4>
+                            <p class="text-gray-400 text-sm">Focus: README, API docs, examples</p>
+                        </div>
+                        <div class="agent-card bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                            <i class="fas fa-chart-line text-2xl text-green-400 mb-3"></i>
+                            <h4 class="font-semibold text-green-300 mb-2">Quality Auditor</h4>
+                            <p class="text-gray-400 text-sm">Focus: complexity, duplication, linting</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Teams & Plan Mode -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-users text-2xl text-orange-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Teams & Plan Mode</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="bg-purple-500/10 border border-purple-500/30 rounded-xl p-5 mb-6">
+                    <p class="text-purple-300 font-medium text-center mb-4">
+                        <i class="fas fa-users mr-2"></i>
+                        This Is VERY Important For Teams
+                    </p>
+                    <p class="text-gray-400 text-center">Because teams can standardize behavior.</p>
+                    <p class="text-gray-400 text-center mt-2">Example: Every engineer uses same:</p>
+                    <div class="flex flex-wrap justify-center gap-3 mt-4">
+                        <span class="px-4 py-2 rounded-full bg-purple-500/20 text-purple-300 text-sm">review rules</span>
+                        <span class="px-4 py-2 rounded-full bg-purple-500/20 text-purple-300 text-sm">testing standards</span>
+                        <span class="px-4 py-2 rounded-full bg-purple-500/20 text-purple-300 text-sm">security expectations</span>
+                    </div>
+                    <p class="text-gray-400 text-center mt-4">through shared agents.</p>
+                    <p class="text-green-300 text-center mt-2 font-medium">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        This creates consistency.
+                    </p>
+                </div>
+                
+                <div class="bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 rounded-xl p-5">
+                    <h3 class="font-semibold text-cyan-300 mb-4 flex items-center gap-2">
+                        <i class="fas fa-bolt"></i>
+                        Agent + Plan Mode
+                    </h3>
+                    <p class="text-gray-400 mb-4">VERY powerful combination.</p>
+                    <p class="text-gray-400 mb-3">Example:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-4">
+                        /agent refactoring-specialist /plan Refactor payment module to async/await
+                    </div>
+                    <p class="text-gray-400 mb-3">Now you get:</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">specialist knowledge</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">planning mode</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <i class="fas fa-check text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">safer execution</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- When To Use -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-crosshairs text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">When To Use Agents</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-green-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-check-circle"></i>
+                            Use Agents For
+                        </h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>repetitive tasks</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>standardized workflows</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>focused jobs</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-green-300">
+                                <i class="fas fa-check"></i>
+                                <span>constrained behavior</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-blue-400 mb-4 flex items-center gap-2">
+                            <i class="fas fa-user text-blue-400"></i>
+                            Use Normal Claude For
+                        </h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-blue-300">
+                                <i class="fas fa-check"></i>
+                                <span>learning</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-blue-300">
+                                <i class="fas fa-check"></i>
+                                <span>exploration</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-blue-300">
+                                <i class="fas fa-check"></i>
+                                <span>brainstorming</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-blue-300">
+                                <i class="fas fa-check"></i>
+                                <span>deep debugging</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-blue-300">
+                                <i class="fas fa-check"></i>
+                                <span>open-ended problems</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Biggest Lesson -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-crown text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-yellow-400 font-medium">BIGGEST Lesson</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Of This Module</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-xl p-6 mb-6">
+                    <p class="text-xl text-center text-white font-medium mb-4">
+                        Agents are NOT separate AIs.
+                    </p>
+                    <p class="text-gray-400 text-center mb-4">They are:</p>
+                    <p class="text-2xl text-center text-yellow-300 font-bold">
+                        specialized configurations of Claude
+                    </p>
+                </div>
+                
+                <p class="text-gray-400 text-center mb-6">Like giving the same engineer:</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <div class="px-4 py-3 rounded-lg bg-white/5 text-gray-300">different responsibilities</div>
+                    <div class="px-4 py-3 rounded-lg bg-white/5 text-gray-300">different tools</div>
+                    <div class="px-4 py-3 rounded-lg bg-white/5 text-gray-300">different permissions</div>
+                    <div class="px-4 py-3 rounded-lg bg-white/5 text-gray-300">different procedures</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Future Direction -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                        <i class="fas fa-rocket text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real Future Direction</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-6">This module hints at future software engineering:</p>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 mb-6">
+                    <div class="px-6 py-4 rounded-xl bg-red-500/20 border border-red-500/30 text-center">
+                        <p class="text-lg text-red-300 font-medium">Instead of:</p>
+                        <p class="text-gray-400 text-sm">one AI assistant</p>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-500 text-2xl"></i>
+                    <div class="px-6 py-4 rounded-xl bg-green-500/20 border border-green-500/30 text-center">
+                        <p class="text-lg text-green-300 font-medium">You orchestrate:</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                    <div class="bg-purple-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-code text-xl text-purple-400 mb-2"></i>
+                        <p class="text-purple-300 text-sm">reviewer agents</p>
+                    </div>
+                    <div class="bg-blue-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-flask text-xl text-blue-400 mb-2"></i>
+                        <p class="text-blue-300 text-sm">testing agents</p>
+                    </div>
+                    <div class="bg-orange-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-cloud text-xl text-orange-400 mb-2"></i>
+                        <p class="text-orange-300 text-sm">deployment agents</p>
+                    </div>
+                    <div class="bg-red-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-shield text-xl text-red-400 mb-2"></i>
+                        <p class="text-red-300 text-sm">security agents</p>
+                    </div>
+                    <div class="bg-green-500/10 rounded-xl p-3 text-center">
+                        <i class="fas fa-sitemap text-xl text-green-400 mb-2"></i>
+                        <p class="text-green-300 text-sm">architecture agents</p>
+                    </div>
+                </div>
+                
+                <p class="text-center text-gray-400 mb-4">Working together.</p>
+                
+                <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-5">
+                    <p class="text-center text-purple-300 font-medium">
+                        That's where AI engineering is heading.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation -->
+        <nav class="flex flex-col sm:flex-row gap-4 justify-between mt-12">
+            <a href="memory_config.html" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-gray-300">
+                <i class="fas fa-arrow-left"></i>
+                <span>Previous</span>
+            </a>
+            <a href="#" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 transition text-white font-medium">
+                <span>Next</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </nav>
+    </main>
+
+    <!-- Scroll to Top -->
+    <button id="scrollTop" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 transition flex items-center justify-center shadow-lg opacity-0 pointer-events-none" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <script>
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+            
+            const scrollBtn = document.getElementById('scrollTop');
+            if (winScroll > 300) {
+                scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.table-of-contents a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        let fontSize = 16;
+        document.getElementById('fontToggle').addEventListener('click', () => {
+            fontSize = fontSize === 16 ? 18 : fontSize === 18 ? 14 : 16;
+            document.body.style.fontSize = fontSize + 'px';
+        });
+    </script>
+</body>
+</html>

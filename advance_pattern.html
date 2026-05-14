@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter: Advanced Patterns - Multi-Agent Systems</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        code, pre, .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .accordion-content.active {
+            max-height: 5000px;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease-out;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+        .animate-delay-4 { animation-delay: 0.4s; }
+        .animate-delay-5 { animation-delay: 0.5s; }
+        .animate-delay-6 { animation-delay: 0.6s; }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 35, 0.9);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        .table-of-contents a {
+            transition: all 0.2s ease;
+        }
+        
+        .table-of-contents a:hover {
+            padding-left: 8px;
+            color: #a78bfa;
+        }
+        
+        .pattern-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pattern-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+        
+        .pattern-card.sequential::before {
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+        }
+        
+        .pattern-card.parallel::before {
+            background: linear-gradient(to right, #10b981, #34d399);
+        }
+        
+        .pattern-card.conditional::before {
+            background: linear-gradient(to right, #f97316, #fbbf24);
+        }
+        
+        .agent-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .agent-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        
+        .flow-line {
+            position: relative;
+        }
+        
+        .flow-line::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to bottom, rgba(139, 92, 246, 0.5), transparent);
+            transform: translateX(-50%);
+        }
+        
+        .flow-line:last-child::after {
+            display: none;
+        }
+        
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .orchestrate-icon {
+            animation: spin-slow 3s linear infinite;
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased">
+    <!-- Floating Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 floating-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition">
+                <i class="fas fa-arrow-left"></i>
+                <span class="text-sm font-medium">Back</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <button id="fontToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition" title="Font Size">
+                    <i class="fas fa-text-height"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-14 left-0 right-0 h-0.5 bg-white/5 z-50">
+        <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-16 px-4 max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm mb-6">
+                <i class="fas fa-layer-group"></i>
+                <span>Coordinated Multi-Agent Systems</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 gradient-border">Advanced Patterns</h1>
+            <p class="text-gray-400 text-lg">From single AI assistant to orchestrated multi-agent systems</p>
+        </header>
+
+        <!-- Table of Contents -->
+        <section class="glass-card rounded-2xl p-6 mb-8 fade-in animate-delay-1">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-list text-purple-400"></i>
+                Table of Contents
+            </h2>
+            <nav class="table-of-contents grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-400">
+                <a href="#big-idea" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-brain text-blue-400"></i>
+                    <span>The Big Idea</span>
+                </a>
+                <a href="#patterns" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-sitemap text-purple-400"></i>
+                    <span>3 Core Patterns</span>
+                </a>
+                <a href="#release-workflow" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-rocket text-orange-400"></i>
+                    <span>Release Workflow</span>
+                </a>
+                <a href="#error-handling" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-shield-halved text-red-400"></i>
+                    <span>Error Handling</span>
+                </a>
+                <a href="#production" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-industry text-green-400"></i>
+                    <span>Production Patterns</span>
+                </a>
+                <a href="#stack" class="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-white/5">
+                    <i class="fas fa-layers text-yellow-400"></i>
+                    <span>Full Stack</span>
+                </a>
+            </nav>
+        </section>
+
+        <!-- Introduction -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-2">
+            <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                <p class="text-xl text-white font-medium mb-4">
+                    This module is where Claude Code evolves from:
+                </p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4">
+                    <div class="px-6 py-3 rounded-xl bg-red-500/20 border border-red-500/30 text-center">
+                        <i class="fas fa-user text-2xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-300">single AI assistant</p>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-500 text-2xl"></i>
+                    <div class="px-6 py-3 rounded-xl bg-green-500/20 border border-green-500/30 text-center">
+                        <i class="fas fa-robot text-2xl text-purple-400"></i>
+                        <p class="text-white font-bold">🤖 Coordinated Multi-Agent Systems</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-book text-xl text-green-400"></i>
+                </div>
+                <div>
+                    <p class="text-gray-400">The handbook defines it as: <strong class="text-white">multiple specialized agents working together toward one goal</strong>.</p>
+                    <p class="text-green-400 mt-2">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        This is VERY similar to real software companies.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Big Idea -->
+        <section id="big-idea" class="glass-card rounded-2xl p-6 md:p-8 mb-8 fade-in animate-delay-3">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-brain text-2xl text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">The Big Idea</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">Instead of ONE Claude doing everything… you orchestrate MANY specialized agents.</p>
+                <p class="text-gray-400 mb-4">Example from handbook: release workflow.</p>
+                
+                <div class="bg-white/5 rounded-xl p-5 mb-6">
+                    <h3 class="font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-building text-orange-400"></i>
+                        Real Engineering Analogy
+                    </h3>
+                    <p class="text-gray-400 mb-4">Imagine releasing software manually. Normally humans do:</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div class="bg-blue-500/10 rounded-xl p-3 text-center">
+                            <i class="fas fa-flask text-xl text-blue-400 mb-2"></i>
+                            <p class="text-blue-300 text-sm">QA engineer tests</p>
+                        </div>
+                        <div class="bg-red-500/10 rounded-xl p-3 text-center">
+                            <i class="fas fa-shield-alt text-xl text-red-400 mb-2"></i>
+                            <p class="text-red-300 text-sm">Security audits</p>
+                        </div>
+                        <div class="bg-purple-500/10 rounded-xl p-3 text-center">
+                            <i class="fas fa-upload text-xl text-purple-400 mb-2"></i>
+                            <p class="text-purple-300 text-sm">Release deploys</p>
+                        </div>
+                        <div class="bg-yellow-500/10 rounded-xl p-3 text-center">
+                            <i class="fas fa-book text-xl text-yellow-400 mb-2"></i>
+                            <p class="text-yellow-300 text-sm">Tech writer changelog</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-xl p-3 text-center">
+                            <i class="fas fa-sync text-xl text-green-400 mb-2"></i>
+                            <p class="text-green-300 text-sm">DevOps CI/CD</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-4">Multi-agent systems imitate this structure.</p>
+                </div>
+                
+                <!-- Multi-Agent Workflow -->
+                <div class="bg-gradient-to-r from-orange-500/20 to-purple-500/20 border border-orange-500/30 rounded-xl p-5">
+                    <h3 class="font-semibold text-orange-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-fire"></i>
+                        Real Multi-Agent Workflow
+                    </h3>
+                    <p class="text-gray-400 mb-4">Suppose you type:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-4">
+                        /release-workflow patch
+                    </div>
+                    <p class="text-gray-400 mb-4">Now Claude orchestrates:</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div class="bg-blue-500/10 rounded-lg p-3 text-center">
+                            <span class="text-xs text-blue-400 font-bold">Version Agent</span>
+                            <p class="text-gray-300 text-xs mt-1">updates version</p>
+                        </div>
+                        <div class="bg-yellow-500/10 rounded-lg p-3 text-center">
+                            <span class="text-xs text-yellow-400 font-bold">Changelog Agent</span>
+                            <p class="text-gray-300 text-xs mt-1">creates release notes</p>
+                        </div>
+                        <div class="bg-green-500/10 rounded-lg p-3 text-center">
+                            <span class="text-xs text-green-400 font-bold">Test Agent</span>
+                            <p class="text-gray-300 text-xs mt-1">validates tests</p>
+                        </div>
+                        <div class="bg-red-500/10 rounded-lg p-3 text-center">
+                            <span class="text-xs text-red-400 font-bold">Security Agent</span>
+                            <p class="text-gray-300 text-xs mt-1">scans vulnerabilities</p>
+                        </div>
+                        <div class="bg-purple-500/10 rounded-lg p-3 text-center">
+                            <span class="text-xs text-purple-400 font-bold">Release Agent</span>
+                            <p class="text-gray-300 text-xs mt-1">tags + deploys</p>
+                        </div>
+                    </div>
+                    <p class="text-purple-300 text-center mt-4 font-medium">
+                        <i class="fas fa-magic mr-2"></i>
+                        This is orchestration.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Multi-Agent Systems Matter -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-question text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Why Multi-Agent Systems Matter</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">Because large tasks are easier when divided.</p>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5 text-center">
+                        <i class="fas fa-brain text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-xl text-gray-300 font-medium">Instead of:</p>
+                        <p class="text-red-300 mt-2">one overloaded AI</p>
+                    </div>
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5 text-center">
+                        <i class="fas fa-robot text-4xl text-green-400 mb-4"></i>
+                        <p class="text-xl text-gray-300 font-medium">You get:</p>
+                        <p class="text-green-300 mt-2">specialized AI workers</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap justify-center gap-4">
+                    <div class="px-4 py-2 rounded-lg bg-green-500/20 text-green-300">
+                        <i class="fas fa-check mr-2"></i>Much cleaner
+                    </div>
+                    <div class="px-4 py-2 rounded-lg bg-green-500/20 text-green-300">
+                        <i class="fas fa-check mr-2"></i>Much safer
+                    </div>
+                    <div class="px-4 py-2 rounded-lg bg-green-500/20 text-green-300">
+                        <i class="fas fa-check mr-2"></i>Much more scalable
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3 Core Patterns -->
+        <section id="patterns" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-sitemap text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">SUPER Important</span>
+                        <h2 class="text-xl md:text-2xl font-bold">The 3 Core Orchestration Patterns</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <div class="grid md:grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Pattern 1: Sequential -->
+                    <div class="pattern-card sequential bg-blue-500/10 border border-blue-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-blue-500/20 px-4 py-3 flex items-center gap-3">
+                            <span class="text-xl">🔵</span>
+                            <h3 class="font-semibold text-blue-300">Pattern 1 — Sequential Pipeline</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 text-sm mb-4">Agents work one after another. Output of one becomes input for next.</p>
+                            
+                            <div class="bg-black/50 rounded-lg p-4 font-mono text-xs mb-4">
+                                <div class="text-center space-y-2">
+                                    <div class="flow-line bg-blue-500/20 rounded p-2">
+                                        <span class="text-blue-300">Requirements Agent</span>
+                                    </div>
+                                    <i class="fas fa-arrow-down text-blue-500"></i>
+                                    <div class="flow-line bg-blue-500/20 rounded p-2">
+                                        <span class="text-blue-300">Schema Agent</span>
+                                    </div>
+                                    <i class="fas fa-arrow-down text-blue-500"></i>
+                                    <div class="flow-line bg-blue-500/20 rounded p-2">
+                                        <span class="text-blue-300">Code Generator</span>
+                                    </div>
+                                    <i class="fas fa-arrow-down text-blue-500"></i>
+                                    <div class="bg-blue-500/20 rounded p-2">
+                                        <span class="text-blue-300">Test Writer</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-400 text-sm mb-3">Each step depends on previous step.</p>
+                            
+                            <div class="bg-white/5 rounded-lg p-3">
+                                <p class="text-blue-400 text-sm font-medium mb-2">Like:</p>
+                                <p class="text-gray-400 text-xs">Product requirements → architecture → implementation → testing</p>
+                            </div>
+                            
+                            <div class="mt-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                                <p class="text-blue-300 text-sm font-medium">
+                                    <i class="fas fa-check mr-2"></i>Use when tasks depend on previous output
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pattern 2: Parallel -->
+                    <div class="pattern-card parallel bg-green-500/10 border border-green-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-green-500/20 px-4 py-3 flex items-center gap-3">
+                            <span class="text-xl">🟣</span>
+                            <h3 class="font-semibold text-green-300">Pattern 2 — Parallel (Fork-Join)</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 text-sm mb-4">Multiple agents run simultaneously.</p>
+                            
+                            <div class="bg-black/50 rounded-lg p-4 mb-4">
+                                <p class="text-gray-400 text-sm text-center mb-3">Input: "Review my code changes"</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div class="bg-red-500/20 rounded p-2 text-center">
+                                        <i class="fas fa-shield text-xs text-red-400"></i>
+                                        <p class="text-red-300 text-xs">Security</p>
+                                    </div>
+                                    <div class="bg-orange-500/20 rounded p-2 text-center">
+                                        <i class="fas fa-tachometer-alt text-xs text-orange-400"></i>
+                                        <p class="text-orange-300 text-xs">Performance</p>
+                                    </div>
+                                    <div class="bg-blue-500/20 rounded p-2 text-center">
+                                        <i class="fas fa-code text-xs text-blue-400"></i>
+                                        <p class="text-blue-300 text-xs">Code Quality</p>
+                                    </div>
+                                    <div class="bg-purple-500/20 rounded p-2 text-center">
+                                        <i class="fas fa-percentage text-xs text-purple-400"></i>
+                                        <p class="text-purple-300 text-xs">Test Coverage</p>
+                                    </div>
+                                </div>
+                                <div class="flex justify-center mt-3">
+                                    <i class="fas fa-arrow-down text-green-500"></i>
+                                </div>
+                                <p class="text-center text-green-300 text-sm mt-2">Results combine</p>
+                            </div>
+                            
+                            <div class="p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                                <p class="text-green-300 text-sm font-medium">
+                                    <i class="fas fa-rocket mr-2"></i>Huge speed increase!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pattern 3: Conditional -->
+                    <div class="pattern-card conditional bg-orange-500/10 border border-orange-500/30 rounded-xl overflow-hidden">
+                        <div class="bg-orange-500/20 px-4 py-3 flex items-center gap-3">
+                            <span class="text-xl">🟠</span>
+                            <h3 class="font-semibold text-orange-300">Pattern 3 — Conditional Routing</h3>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-400 text-sm mb-4">AI first classifies problem… THEN routes to specialist.</p>
+                            
+                            <div class="bg-black/50 rounded-lg p-4 mb-4">
+                                <p class="text-gray-400 text-sm text-center mb-3">Input: "Fix this bug"</p>
+                                <div class="bg-yellow-500/20 rounded-lg p-2 text-center mb-2">
+                                    <i class="fas fa-brain text-yellow-400"></i>
+                                    <p class="text-yellow-300 text-xs">Classifier</p>
+                                </div>
+                                <div class="flex justify-center mb-2">
+                                    <i class="fas fa-arrow-down text-yellow-500"></i>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between bg-red-500/20 rounded p-2">
+                                        <span class="text-red-300 text-xs">Security issue</span>
+                                        <span class="text-xs text-red-400">→ security-agent</span>
+                                    </div>
+                                    <div class="flex items-center justify-between bg-orange-500/20 rounded p-2">
+                                        <span class="text-orange-300 text-xs">Performance issue</span>
+                                        <span class="text-xs text-orange-400">→ perf-agent</span>
+                                    </div>
+                                    <div class="flex items-center justify-between bg-blue-500/20 rounded p-2">
+                                        <span class="text-blue-300 text-xs">Logic bug</span>
+                                        <span class="text-xs text-blue-400">→ debugging-agent</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+                                <p class="text-orange-300 text-sm font-medium">
+                                    <i class="fas fa-lightbulb mr-2"></i>Intelligent orchestration
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Building Real Release Workflow -->
+        <section id="release-workflow" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-rocket text-2xl text-orange-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Building A Real Release Workflow</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-6">The handbook walks through full release orchestration. This is VERY close to enterprise DevOps.</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+                    <!-- Version Manager -->
+                    <div class="agent-card bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+                        <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-tag text-blue-400"></i>
+                        </div>
+                        <h4 class="text-center text-blue-300 text-sm font-medium mb-2">📦 Version Manager</h4>
+                        <p class="text-gray-400 text-xs text-center">version bumping, git tags, package updates</p>
+                    </div>
+                    
+                    <!-- Changelog Generator -->
+                    <div class="agent-card bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
+                        <div class="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-file-alt text-yellow-400"></i>
+                        </div>
+                        <h4 class="text-center text-yellow-300 text-sm font-medium mb-2">📝 Changelog Generator</h4>
+                        <p class="text-gray-400 text-xs text-center">release notes, breaking changes, feature summaries</p>
+                    </div>
+                    
+                    <!-- Test Validator -->
+                    <div class="agent-card bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                        <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-flask text-green-400"></i>
+                        </div>
+                        <h4 class="text-center text-green-300 text-sm font-medium mb-2">🧪 Test Validator</h4>
+                        <p class="text-gray-400 text-xs text-center">test suites, coverage validation, flaky tests</p>
+                    </div>
+                    
+                    <!-- Security Auditor -->
+                    <div class="agent-card bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                        <div class="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-shield-alt text-red-400"></i>
+                        </div>
+                        <h4 class="text-center text-red-300 text-sm font-medium mb-2">🛡️ Security Auditor</h4>
+                        <p class="text-gray-400 text-xs text-center">vulnerability scans, dependency checks, secrets</p>
+                    </div>
+                    
+                    <!-- Release Publisher -->
+                    <div class="agent-card bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                        <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-upload text-purple-400"></i>
+                        </div>
+                        <h4 class="text-center text-purple-300 text-sm font-medium mb-2">🚀 Release Publisher</h4>
+                        <p class="text-gray-400 text-xs text-center">deployment, git push, triggering pipelines</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-green-500/20 to-blue-500/20 border border-green-500/30 rounded-xl p-5 mb-6">
+                    <p class="text-center text-green-300 font-medium mb-4">
+                        <i class="fas fa-heart mr-2"></i>
+                        The BEAUTIFUL Part
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <div class="px-4 py-2 rounded-lg bg-white/5 text-gray-300">
+                            <i class="fas fa-bullseye mr-2 text-green-400"></i>focused
+                        </div>
+                        <div class="px-4 py-2 rounded-lg bg-white/5 text-gray-300">
+                            <i class="fas fa-recycle mr-2 text-blue-400"></i>reusable
+                        </div>
+                        <div class="px-4 py-2 rounded-lg bg-white/5 text-gray-300">
+                            <i class="fas fa-puzzle-piece mr-2 text-purple-400"></i>composable
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-center text-sm mt-4">This is excellent software architecture.</p>
+                </div>
+                
+                <div class="bg-white/5 rounded-xl p-5">
+                    <h3 class="font-semibold text-purple-400 mb-4 flex items-center gap-2">
+                        <i class="fas fa-laptop"></i>
+                        Real VS Code Workflow
+                    </h3>
+                    <p class="text-gray-400 mb-4">Suppose you type:</p>
+                    <div class="bg-black/50 rounded-lg p-3 font-mono text-sm text-green-300 mb-4">
+                        /release-workflow patch
+                    </div>
+                    <p class="text-gray-400 mb-4">Claude orchestrates everything automatically.</p>
+                    <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4">
+                        <p class="text-yellow-300 font-medium">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            But importantly: You still review. This is NOT blind automation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Handling -->
+        <section id="error-handling" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-shield-halved text-2xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-red-400 font-medium">SUPER Important</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Error Handling</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">Because automation WILL fail sometimes. Professional systems must recover safely.</p>
+                
+                <div class="space-y-6">
+                    <!-- Graceful Degradation -->
+                    <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-yellow-400 mb-4 flex items-center gap-2">
+                            <span class="text-xl">🟡</span>
+                            Graceful Degradation
+                        </h3>
+                        <p class="text-gray-400 mb-4">Example:</p>
+                        <div class="grid grid-cols-3 gap-2 mb-4">
+                            <div class="bg-red-500/20 rounded-lg p-3 text-center">
+                                <i class="fas fa-times text-red-400 mb-1"></i>
+                                <p class="text-red-300 text-sm">Tests failed</p>
+                            </div>
+                            <div class="bg-green-500/20 rounded-lg p-3 text-center">
+                                <i class="fas fa-check text-green-400 mb-1"></i>
+                                <p class="text-green-300 text-sm">Security passed</p>
+                            </div>
+                            <div class="bg-green-500/20 rounded-lg p-3 text-center">
+                                <i class="fas fa-check text-green-400 mb-1"></i>
+                                <p class="text-green-300 text-sm">Docs passed</p>
+                            </div>
+                        </div>
+                        <div class="bg-black/50 rounded-lg p-3">
+                            <p class="text-yellow-300 text-center font-medium">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                System should NOT completely collapse.
+                            </p>
+                        </div>
+                        <div class="mt-4 p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
+                            <p class="text-green-300 text-center">
+                                <i class="fas fa-check mr-2"></i>
+                                Release blocked due to tests, other checks preserved
+                            </p>
+                            <p class="text-gray-400 text-center text-sm mt-2">This is resilient engineering.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Retry Pattern -->
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-blue-400 mb-4 flex items-center gap-2">
+                            <span class="text-xl">🔄</span>
+                            Retry Pattern
+                        </h3>
+                        <p class="text-gray-400 mb-4">Transient failures happen:</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-sm">network issues</span>
+                            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-sm">temporary timeouts</span>
+                            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-sm">flaky services</span>
+                        </div>
+                        <div class="bg-black/50 rounded-lg p-3 font-mono text-sm">
+                            <p class="text-center text-blue-300">try → fail → retry → retry → success/failure</p>
+                        </div>
+                        <p class="text-gray-400 text-sm mt-4">VERY common DevOps pattern.</p>
+                    </div>
+                    
+                    <!-- Rollback Pattern -->
+                    <div class="bg-purple-500/10 border border-purple-500/30 rounded-xl p-5">
+                        <h3 class="font-semibold text-purple-400 mb-4 flex items-center gap-2">
+                            <span class="text-xl">🔙</span>
+                            Rollback Pattern
+                        </h3>
+                        <p class="text-gray-400 mb-4">SUPER important professionally.</p>
+                        <p class="text-gray-400 mb-4">If deployment fails:</p>
+                        <div class="bg-purple-500/20 rounded-lg p-4 text-center mb-4">
+                            <p class="text-purple-300 font-medium">undo everything safely</p>
+                        </div>
+                        <p class="text-gray-400">This prevents broken production deployments.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Production-Grade Patterns -->
+        <section id="production" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-industry text-2xl text-green-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Production-Grade Patterns</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-6">Enterprise concepts. These are REAL industry workflows.</p>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Staged Rollouts -->
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
+                        <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🟢</span>
+                        </div>
+                        <h3 class="text-center text-green-300 font-medium mb-3">Staged Rollouts</h3>
+                        <p class="text-gray-400 text-sm text-center mb-4">Deploy progressively:</p>
+                        <div class="flex justify-center gap-2">
+                            <span class="px-2 py-1 rounded bg-blue-500/20 text-blue-300 text-xs">Dev</span>
+                            <i class="fas fa-arrow-right text-gray-500 text-xs"></i>
+                            <span class="px-2 py-1 rounded bg-yellow-500/20 text-yellow-300 text-xs">Staging</span>
+                            <i class="fas fa-arrow-right text-gray-500 text-xs"></i>
+                            <span class="px-2 py-1 rounded bg-green-500/20 text-green-300 text-xs">Production</span>
+                        </div>
+                        <p class="text-gray-500 text-xs text-center mt-3">Very common in serious companies.</p>
+                    </div>
+                    
+                    <!-- Approval Gates -->
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-5">
+                        <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-lock text-2xl text-red-400"></i>
+                        </div>
+                        <h3 class="text-center text-red-300 font-medium mb-3">Approval Gates</h3>
+                        <p class="text-gray-400 text-sm text-center mb-4">Before dangerous deployment:</p>
+                        <div class="bg-black/50 rounded-lg p-3 text-center">
+                            <p class="text-red-300 font-mono text-sm">Type "I approve"</p>
+                        </div>
+                        <p class="text-gray-500 text-xs text-center mt-3">Prevents accidental disasters.</p>
+                    </div>
+                    
+                    <!-- Monitoring & Rollback -->
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-5">
+                        <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-chart-line text-2xl text-blue-400"></i>
+                        </div>
+                        <h3 class="text-center text-blue-300 font-medium mb-3">Monitoring & Rollback</h3>
+                        <p class="text-gray-400 text-sm text-center mb-4">After deployment:</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-gray-300 text-sm">
+                                <i class="fas fa-heartbeat text-blue-400"></i>
+                                <span>run health checks</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-300 text-sm">
+                                <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                                <span>If unhealthy:</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-blue-300 text-sm">
+                                <i class="fas fa-undo"></i>
+                                <span>rollback automatically</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-500 text-xs text-center mt-3">This is REAL DevOps engineering.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Most Important Architectural Insight -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-brain text-2xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-purple-400 font-medium">Most Important</span>
+                        <h2 class="text-xl md:text-2xl font-bold">Architectural Insight</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6 mb-6">
+                    <p class="text-xl text-center text-white font-medium mb-4">
+                        Multi-agent systems are basically:
+                    </p>
+                    <p class="text-2xl text-center text-purple-300 font-bold">
+                        🏗️ Distributed AI workflows
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-user-check text-2xl text-green-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">Each agent owns responsibility</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-tasks text-2xl text-blue-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">performs specialized task</p>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center">
+                        <i class="fas fa-stream text-2xl text-purple-400 mb-2"></i>
+                        <p class="text-gray-300 text-sm">contributes to pipeline</p>
+                    </div>
+                </div>
+                
+                <p class="text-gray-400 text-center mb-4">This mirrors:</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <span class="px-4 py-2 rounded-lg bg-purple-500/20 text-purple-300">microservices</span>
+                    <span class="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-300">distributed systems</span>
+                    <span class="px-4 py-2 rounded-lg bg-green-500/20 text-green-300">real engineering teams</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Full Stack -->
+        <section id="stack" class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
+                        <i class="fas fa-layer-group text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">The FULL Claude Code Stack</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <p class="text-gray-400 mb-6">You've learned this progression:</p>
+                
+                <div class="overflow-x-auto mb-6">
+                    <table class="w-full text-sm">
+                        <thead class="bg-white/5">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold">Module</th>
+                                <th class="px-4 py-3 text-left font-semibold">Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-blue-300 font-medium">Core Loop</td>
+                                <td class="px-4 py-3 text-gray-300">reasoning cycle</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-purple-300 font-medium">CLAUDE.md</td>
+                                <td class="px-4 py-3 text-gray-300">memory/config</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-orange-300 font-medium">Agents</td>
+                                <td class="px-4 py-3 text-gray-300">specialized workers</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-green-300 font-medium">Skills</td>
+                                <td class="px-4 py-3 text-gray-300">reusable knowledge</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-red-300 font-medium">Hooks</td>
+                                <td class="px-4 py-3 text-gray-300">automation/events</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-4 py-3 text-yellow-300 font-medium">Multi-Agent Systems</td>
+                                <td class="px-4 py-3 text-gray-300">orchestration</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                    <p class="text-center text-white font-medium text-lg mb-4">You're no longer learning: "AI chat"</p>
+                    <p class="text-center text-gray-400 mb-4">You're learning:</p>
+                    <div class="text-center">
+                        <div class="inline-flex items-center gap-3 px-6 py-4 rounded-xl bg-purple-500/30 border border-purple-500/50">
+                            <i class="fas fa-robot text-3xl text-purple-400 orchestrate-icon"></i>
+                            <p class="text-xl font-bold text-white">🤖 AI Systems Engineering</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real-World Example -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-dumbbell text-2xl text-orange-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold">Real-World Example For You</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content mt-6">
+                <p class="text-gray-400 mb-6">Imagine your future portfolio app workflow:</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                    <div class="agent-card bg-blue-500/10 rounded-xl p-4 text-center">
+                        <i class="fas fa-laptop-code text-xl text-blue-400 mb-2"></i>
+                        <p class="text-blue-300 text-sm font-medium">Frontend Agent</p>
+                        <p class="text-gray-500 text-xs mt-1">builds React UI</p>
+                    </div>
+                    <div class="agent-card bg-green-500/10 rounded-xl p-4 text-center">
+                        <i class="fas fa-server text-xl text-green-400 mb-2"></i>
+                        <p class="text-green-300 text-sm font-medium">Backend Agent</p>
+                        <p class="text-gray-500 text-xs mt-1">creates APIs</p>
+                    </div>
+                    <div class="agent-card bg-purple-500/10 rounded-xl p-4 text-center">
+                        <i class="fas fa-flask text-xl text-purple-400 mb-2"></i>
+                        <p class="text-purple-300 text-sm font-medium">Test Agent</p>
+                        <p class="text-gray-500 text-xs mt-1">writes tests</p>
+                    </div>
+                    <div class="agent-card bg-red-500/10 rounded-xl p-4 text-center">
+                        <i class="fas fa-shield-alt text-xl text-red-400 mb-2"></i>
+                        <p class="text-red-300 text-sm font-medium">Security Agent</p>
+                        <p class="text-gray-500 text-xs mt-1">audits vulnerabilities</p>
+                    </div>
+                    <div class="agent-card bg-yellow-500/10 rounded-xl p-4 text-center">
+                        <i class="fas fa-book text-xl text-yellow-400 mb-2"></i>
+                        <p class="text-yellow-300 text-sm font-medium">Docs Agent</p>
+                        <p class="text-gray-500 text-xs mt-1">updates README</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-center mb-6">
+                    <div class="px-4 py-2 rounded-lg bg-purple-500/20 text-purple-300">
+                        <i class="fas fa-upload mr-2"></i>
+                        Deploy Agent → Vercel
+                    </div>
+                </div>
+                
+                <p class="text-gray-400 text-center">All coordinated automatically.</p>
+                <p class="text-center text-purple-300 mt-4">
+                    <i class="fas fa-rocket mr-2"></i>
+                    That's where modern AI-assisted engineering is heading.
+                </p>
+            </div>
+        </section>
+
+        <!-- Biggest Lesson -->
+        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="accordion-header flex items-center justify-between cursor-pointer" onclick="toggleAccordion(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center pulse-glow">
+                        <i class="fas fa-crown text-2xl text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm text-yellow-400 font-medium">Biggest Lesson</span>
+                        <h2 class="text-xl md:text-2xl font-bold">From Module 07</h2>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down toggle-icon text-gray-400"></i>
+            </div>
+            
+            <div class="accordion-content active mt-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-6 text-center">
+                        <p class="text-red-400 font-medium mb-2">The future is NOT:</p>
+                        <p class="text-xl text-gray-300">one giant AI doing everything</p>
+                    </div>
+                    
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-xl p-6 text-center">
+                        <p class="text-green-400 font-medium mb-2">The future IS:</p>
+                        <p class="text-xl text-green-300">many specialized AI systems coordinating together</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-6">
+                    <p class="text-center text-gray-400">Exactly like modern engineering organizations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation -->
+        <nav class="flex flex-col sm:flex-row gap-4 justify-between mt-12">
+            <a href="hooks.html" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-gray-300">
+                <i class="fas fa-arrow-left"></i>
+                <span>Previous</span>
+            </a>
+            <a href="#" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 transition text-white font-medium">
+                <span>Next</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </nav>
+    </main>
+
+    <!-- Scroll to Top -->
+    <button id="scrollTop" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-purple-500 hover:bg-purple-600 transition flex items-center justify-center shadow-lg opacity-0 pointer-events-none" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <script>
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+            
+            const scrollBtn = document.getElementById('scrollTop');
+            if (winScroll > 300) {
+                scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.table-of-contents a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        let fontSize = 16;
+        document.getElementById('fontToggle').addEventListener('click', () => {
+            fontSize = fontSize === 16 ? 18 : fontSize === 18 ? 14 : 16;
+            document.body.style.fontSize = fontSize + 'px';
+        });
+    </script>
+</body>
+</html>
