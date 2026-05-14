@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap);
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
     * { font-family: 'Inter', sans-serif; }
     code, pre, .font-mono { font-family: 'Fira Code', monospace; }
     body { background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); min-height: 100vh; }
@@ -29,6 +29,43 @@
     .progress-bar { transition: width 0.6s ease-out; }
     .hero-gradient { background: linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(217,70,239,0.1) 50%, rgba(249,115,22,0.1) 100%); }
     .stat-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+    html, body { overflow-x: hidden; width: 100%; max-width: 100vw; }
+    *, *::before, *::after { box-sizing: border-box; }
+    img, video, svg, canvas, iframe { max-width: 100%; height: auto; }
+    pre { white-space: pre; word-break: normal; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    code { word-break: break-word; }
+    td code, th code { word-break: break-all; white-space: normal; }
+    blockquote { word-break: break-word; overflow-wrap: break-word; }
+    h1, h2, h3, h4, h5, h6, p, li, td, th { word-break: break-word; overflow-wrap: break-word; }
+    table { word-break: break-word; }
+    .relative.group.rounded-xl:has(> pre) { overflow: clip !important; }
+    @media (hover: none) and (pointer: coarse) {
+      pre { padding-bottom: 0.75rem; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      .gradient-border { font-size: 1.5rem !important; }
+      .glass-card { padding: 0.75rem !important; }
+      .stat-card { padding: 0.5rem !important; }
+      .stat-card .text-2xl { font-size: 1.1rem !important; }
+      .stat-card .text-xs { font-size: 0.65rem !important; }
+      pre { font-size: 0.7rem !important; padding: 0.75rem !important; }
+      td, th { padding: 0.5rem 0.4rem !important; font-size: 0.7rem !important; }
+      table { font-size: 0.7rem !important; }
+      nav .max-w-7xl { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+      .fade-in { animation-duration: 0.4s !important; }
+      .flex-wrap.gap-4 { gap: 0.5rem !important; }
+      h2 { font-size: 1.4rem !important; }
+      h3 { font-size: 1.1rem !important; }
+      h4 { font-size: 1rem !important; }
+      .text-lg { font-size: 0.95rem !important; }
+    }
+    @media (max-width: 480px) {
+      .gradient-border { font-size: 1.25rem !important; }
+      pre { font-size: 0.65rem !important; padding: 0.5rem !important; }
+      td, th { padding: 0.35rem 0.3rem !important; font-size: 0.65rem !important; }
+      .text-sm { font-size: 0.75rem !important; }
+    }
   </style>
 </head>
 <body class="text-gray-100 antialiased">
@@ -60,7 +97,8 @@
     <div class="max-w-7xl mx-auto flex gap-8">
       
       <!-- Sidebar TOC -->
-      <aside id="sidebarTOC" class="hidden lg:block w-72 flex-shrink-0 sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
+      <div id="tocOverlay" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
+      <aside id="sidebarTOC" class="hidden fixed inset-x-0 top-14 bottom-0 z-40 bg-[#0f0f23] p-4 overflow-y-auto lg:block lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:p-0 lg:w-72 lg:flex-shrink-0 lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-8rem)]">
         <div class="glass-card rounded-2xl p-5">
           <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
             <i class="fas fa-stream text-purple-400"></i> Contents
@@ -23789,10 +23827,45 @@ This section addresses common misconceptions about Claude Code circulating in on
       document.body.style.fontSize = fontSize + 'px';
     });
 
-    // TOC toggle
+    // TOC toggle - overlay on mobile, inline on desktop
     document.getElementById('tocToggle').addEventListener('click', () => {
       const toc = document.getElementById('sidebarTOC');
-      toc.classList.toggle('hidden');
+      if (window.innerWidth < 1024) {
+        toc.classList.toggle('hidden');
+        const overlay = document.getElementById('tocOverlay');
+        if (toc.classList.contains('hidden')) {
+          overlay.classList.add('hidden');
+          document.body.style.overflow = '';
+        } else {
+          overlay.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+      } else {
+        toc.classList.toggle('hidden');
+      }
+    });
+    // Close mobile TOC on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('sidebarTOC').classList.contains('hidden') && window.innerWidth < 1024) {
+        document.getElementById('sidebarTOC').classList.add('hidden');
+        document.getElementById('tocOverlay').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    });
+    // Close mobile TOC when clicking overlay or a link
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#tocOverlay')) {
+        document.getElementById('sidebarTOC').classList.add('hidden');
+        document.getElementById('tocOverlay').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    });
+    document.getElementById('tocNav')?.addEventListener('click', (e) => {
+      if (window.innerWidth < 1024 && e.target.tagName === 'A') {
+        document.getElementById('sidebarTOC').classList.add('hidden');
+        document.getElementById('tocOverlay').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
     });
 
     // Scroll handlers
